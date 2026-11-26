@@ -1,0 +1,20 @@
+﻿@model SearchViewModel
+@{
+    ViewData["Title"] = "Поиск по телефону";
+}
+
+<h2>Поиск заказа по телефону получателя</h2>
+
+<partial name="_PhoneSearch" model="Model.Phone" />
+
+@if (Model.Message is string msg)
+{
+    <p>@msg</p>
+}
+
+@if (Model.Rows.Count > 0)
+{
+    <partial name="_OrdersTable" model="Model.Rows" />
+}
+
+<p><a asp-action="Index">К активным заказам</a></p>

@@ -88,6 +88,29 @@ public class OrderService
     }
 
 
+    public async Task<ChangeDeliveryDataResult> ChangeDeliveryDataAsync(
+    long staffId, long orderId, uint expectedVersion, DeliveryData data)
+    {
+        var staff = await _db.SupportStaff.FirstOrDefaultAsync(s => s.Id == staffId && s.IsActive)
+            ?? throw new InvalidOperationException("Сотрудник не найден или заблокирован");
+
+        var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order is null) return ChangeDeliveryDataResult.NotFound;
+        if (!OrderStateRules.CanChangeDeliveryData(order.Status)) return ChangeDeliveryDataResult.NotAllowed;
+
+        _db.Entry(order).Property(o => o.Version).OriginalValue = expectedVersion;
+
+        var changes = DeliveryChangeDescriber.Describe(order.GetDeliveryData(), data);
+        if (changes.Length == 0) return ChangeDeliveryDataResult.NoChanges;
+
+        order.ChangeDeliveryData(data);
+        _db.OrderEvents.Add(new OrderEvent(order.Id, OrderEventType.DataChanged,
+            order.Status, order.Status, staff, changes, EventChannel.Web));
+
+        await _db.SaveChangesAsync();
+        return ChangeDeliveryDataResult.Changed;
+    }
+
     private Task<Order?> FindAsync(long customerId, string externalNumber) =>
         _db.Orders.AsNoTracking()
             .FirstOrDefaultAsync(o => o.CustomerId == customerId && o.ExternalNumber == externalNumber);

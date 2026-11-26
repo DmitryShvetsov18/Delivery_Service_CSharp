@@ -1,14 +1,160 @@
-﻿using DeliveryService.Infrastructure;
+﻿using DeliveryService.Domain.Models;
+using DeliveryService.Domain.Models.Statuses;
+using DeliveryService.Domain.Services;
+using DeliveryService.Infrastructure;
+using DeliveryService.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using DeliveryService.Services;
+using System.Security.Claims;
 
 namespace DeliveryService.Web.Controllers;
 
 [Authorize(Roles = AppRoles.Staff)]
 public class SupportController : Controller
 {
+    private const int SearchLimit = 50;
+    private const int MinPhoneDigits = 4;
     private readonly DeliveryDbContext _db;
-    public SupportController(DeliveryDbContext db) => _db = db;
+    private readonly OrderService _orders;
 
-    public IActionResult Index() => View();
+    public SupportController(DeliveryDbContext db, OrderService orders)
+    {
+        _db = db;
+        _orders = orders;
+    }
+
+    private long CurrentUserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    public async Task<IActionResult> Index()
+    {
+        var queue = await ToRowsAsync(_db.Orders
+            .Where(o => o.Status == OrderStatus.Created)
+            .OrderBy(o => o.CreatedAt));
+
+        var inDelivery = await ToRowsAsync(_db.Orders
+            .Where(o => o.Status == OrderStatus.InDelivery)
+            .OrderBy(o => o.AssignedAt));
+
+        return View(new ActiveOrdersViewModel(queue, inDelivery));
+    }
+
+    public async Task<IActionResult> Search(string? phone)
+    {
+        var digits = PhoneNormalizer.Digits(phone);
+        if (digits.Length < MinPhoneDigits)
+        {
+            var hint = phone is null ? null : $"Введите не менее {MinPhoneDigits} цифр телефона";
+            return View(new SearchViewModel(phone ?? "", [], hint));
+        }
+
+        var rows = await ToRowsAsync(_db.Orders
+            .Where(o => o.RecipientsPhoneNumber
+                .Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "").Replace("+", "")
+                .Contains(digits))
+            .OrderByDescending(o => o.CreatedAt)
+            .Take(SearchLimit));
+
+        string? message = rows.Count == 0 ? "Заказы не найдены"
+            : rows.Count == SearchLimit ? $"Показаны первые {SearchLimit}, уточните номер"
+            : null;
+        return View(new SearchViewModel(phone!, rows, message));
+    }
+
+    public async Task<IActionResult> Details(long id)
+    {
+        var order = await _db.Orders.AsNoTracking()
+            .Include(o => o.OrderItems)
+            .FirstOrDefaultAsync(o => o.Id == id);
+        if (order is null) return NotFound();
+
+        var customerName = await _db.Customers.AsNoTracking()
+            .Where(c => c.Id == order.CustomerId)
+            .Select(c => c.Name)
+            .FirstAsync();
+
+        var courier = order.CourierId is { } courierId
+            ? await _db.Couriers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == courierId)
+            : null;
+
+        var events = await _db.OrderEvents.AsNoTracking()
+            .Include(e => e.UserInitiator)
+            .Where(e => e.OrderId == id)
+            .OrderBy(e => e.EventDateTime).ThenBy(e => e.Id)
+            .ToListAsync();
+
+        return View(new OrderDetailsViewModel(order, customerName, courier, events));
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
+        if (order is null) return NotFound();
+
+        if (!OrderStateRules.CanChangeDeliveryData(order.Status))
+        {
+            TempData["Error"] = "Данные заказа в этом статусе менять нельзя";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        return View(new EditDeliveryViewModel
+        {
+            Id = order.Id,
+            Version = order.Version,   // уйдёт в скрытое поле формы
+            DeliveryAddress = order.DeliveryAddress,
+            RecipientLastName = order.RecipientsLastName,
+            RecipientFirstName = order.RecipientsFirstName,
+            RecipientMiddleName = order.RecipientsMiddleName,
+            RecipientPhone = order.RecipientsPhoneNumber
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(EditDeliveryViewModel m)
+    {
+        if (!ModelState.IsValid) return View(m);
+
+        var data = new DeliveryData(
+            m.DeliveryAddress.Trim(), m.RecipientLastName.Trim(), m.RecipientFirstName.Trim(),
+            string.IsNullOrWhiteSpace(m.RecipientMiddleName) ? null : m.RecipientMiddleName.Trim(),
+            m.RecipientPhone.Trim());
+
+        ChangeDeliveryDataResult result;
+        try
+        {
+            result = await _orders.ChangeDeliveryDataAsync(CurrentUserId, m.Id, m.Version, data);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Заказ изменился, пока вы редактировали форму. Ваши правки не сохранены, показаны актуальные данные";
+            return RedirectToAction(nameof(Details), new { id = m.Id });
+        }
+
+        switch (result)
+        {
+            case ChangeDeliveryDataResult.Changed: TempData["Message"] = "Данные доставки изменены"; break;
+            case ChangeDeliveryDataResult.NoChanges: TempData["Message"] = "Ничего не изменилось"; break;
+            case ChangeDeliveryDataResult.NotAllowed: TempData["Error"] = "Данные заказа в этом статусе менять нельзя"; break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Details), new { id = m.Id });
+    }
+
+    private async Task<List<OrderRow>> ToRowsAsync(IQueryable<Order> query)
+    {
+        var orders = await query.AsNoTracking().ToListAsync();
+
+        var courierIds = orders.Where(o => o.CourierId != null)
+            .Select(o => o.CourierId!.Value).Distinct().ToList();
+        var names = await _db.Couriers.AsNoTracking()
+            .Where(c => courierIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.LastName + " " + c.FirstName);
+
+        return orders
+            .Select(o => new OrderRow(o, o.CourierId is { } id ? names.GetValueOrDefault(id) : null))
+            .ToList();
+    }
 }

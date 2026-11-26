@@ -32,7 +32,7 @@ namespace DeliveryService.Domain.Models
         public string? PublicCode { get; private set; }
         public string ExternalNumber { get; private set; }
         public string PickupAddress { get; private set; }
-        public string DeliveryAddress { get; set; } = null!;
+        public string DeliveryAddress { get; private set; } = null!;
         public OrderStatus Status { get; private set; }
         public string RecipientsFirstName { get; private set; } = null!;
         public string RecipientsLastName { get; private set; } = null!;
@@ -69,6 +69,23 @@ namespace DeliveryService.Domain.Models
             CompletedAt = DateTime.UtcNow;
         }
 
+        public DeliveryData GetDeliveryData() =>
+    new(DeliveryAddress, RecipientsLastName, RecipientsFirstName, RecipientsMiddleName, RecipientsPhoneNumber);
+
+        public void ChangeDeliveryData(DeliveryData data)
+        {
+            if (!OrderStateRules.CanChangeDeliveryData(Status))
+                throw new InvalidOperationException("Менять данные доставки можно только у заказа «Оформлен» или «В доставке»");
+            if (string.IsNullOrWhiteSpace(data.Address) || string.IsNullOrWhiteSpace(data.LastName)
+                || string.IsNullOrWhiteSpace(data.FirstName) || string.IsNullOrWhiteSpace(data.Phone))
+                throw new ArgumentException("Адрес, фамилия, имя и телефон получателя обязательны", nameof(data));
+
+            DeliveryAddress = data.Address;
+            RecipientsLastName = data.LastName;
+            RecipientsFirstName = data.FirstName;
+            RecipientsMiddleName = string.IsNullOrWhiteSpace(data.MiddleName) ? null : data.MiddleName;
+            RecipientsPhoneNumber = data.Phone;
+        }
 
         public void Cancel()
         {
