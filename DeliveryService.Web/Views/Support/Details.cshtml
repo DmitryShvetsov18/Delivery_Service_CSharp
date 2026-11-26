@@ -28,6 +28,10 @@
 {
     <p><a asp-action="Edit" asp-route-id="@o.Id">Изменить данные доставки</a></p>
 }
+@if (Model.CanCancel)
+{
+    <p><a asp-action="Cancel" asp-route-id="@o.Id">Отменить заказ</a></p>
+}
 <p>Заказчик: @Model.CustomerName</p>
 <p>Забрать по адресу: @o.PickupAddress</p>
 <p>Доставить по адресу: @o.DeliveryAddress</p>

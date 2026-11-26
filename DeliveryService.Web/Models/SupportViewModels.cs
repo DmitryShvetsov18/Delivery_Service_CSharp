@@ -13,6 +13,8 @@ public record OrderDetailsViewModel(
     Order Order, string CustomerName, Courier? Courier, IReadOnlyList<OrderEvent> Events)
 {
     public bool Editable => OrderStateRules.CanChangeDeliveryData(Order.Status);
+
+    public bool CanCancel => OrderStateRules.CanCancelBySupport(Order.Status);
 }
 
 public static class StatusNames

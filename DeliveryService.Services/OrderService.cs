@@ -111,6 +111,49 @@ public class OrderService
         return ChangeDeliveryDataResult.Changed;
     }
 
+    public async Task<CancelResult> CancelBySupportAsync(
+    long staffId, long orderId, uint expectedVersion, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new ArgumentException("Причина отмены обязательна", nameof(reason));
+
+        var courierFreed = false;
+
+        await using (var tx = await _db.Database.BeginTransactionAsync())
+        {
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({AssignmentService.LockKey})");
+            _db.ChangeTracker.Clear();
+
+            var staff = await _db.SupportStaff.FirstOrDefaultAsync(s => s.Id == staffId && s.IsActive)
+                ?? throw new InvalidOperationException("Сотрудник не найден или заблокирован");
+
+            var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+            if (order is null) return CancelResult.NotFound;
+            if (!OrderStateRules.CanCancelBySupport(order.Status)) return CancelResult.NotAllowed;
+
+            _db.Entry(order).Property(o => o.Version).OriginalValue = expectedVersion;
+
+            var before = order.Status;
+            if (before == OrderStatus.InDelivery)
+            {
+                var courier = await _db.Couriers.FirstAsync(c => c.Id == order.CourierId!.Value);
+                courier.ReleaseFromOrder(); 
+                courierFreed = true;
+            }
+
+            order.Cancel(); 
+            _db.OrderEvents.Add(new OrderEvent(order.Id, OrderEventType.Cancelled,
+                before, order.Status, staff, reason.Trim(), EventChannel.Web));
+
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+
+        if (courierFreed) await _assignment.RunAsync();
+
+        return CancelResult.Cancelled;
+    }
+
     private Task<Order?> FindAsync(long customerId, string externalNumber) =>
         _db.Orders.AsNoTracking()
             .FirstOrDefaultAsync(o => o.CustomerId == customerId && o.ExternalNumber == externalNumber);

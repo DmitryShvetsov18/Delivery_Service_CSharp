@@ -112,6 +112,58 @@ public class SupportController : Controller
         });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Cancel(long id)
+    {
+        var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
+        if (order is null) return NotFound();
+
+        if (!OrderStateRules.CanCancelBySupport(order.Status))
+        {
+            TempData["Error"] = "Заказ в этом статусе отменить нельзя";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        return View(new CancelOrderViewModel
+        {
+            Id = order.Id,
+            Version = order.Version,   
+            ExternalNumber = order.ExternalNumber,
+            InDelivery = order.Status == OrderStatus.InDelivery
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(CancelOrderViewModel m)
+    {
+        if (!ModelState.IsValid) return View(m);
+
+        CancelResult result;
+        try
+        {
+            result = await _orders.CancelBySupportAsync(CurrentUserId, m.Id, m.Version, m.Reason);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Заказ изменился, пока вы оформляли отмену. Заказ не отменён, показаны актуальные данные";
+            return RedirectToAction(nameof(Details), new { id = m.Id });
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Details), new { id = m.Id });
+        }
+
+        switch (result)
+        {
+            case CancelResult.Cancelled: TempData["Message"] = "Заказ отменён"; break;
+            case CancelResult.NotAllowed: TempData["Error"] = "Заказ в этом статусе отменить нельзя"; break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Details), new { id = m.Id });
+    }
+
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditDeliveryViewModel m)
     {

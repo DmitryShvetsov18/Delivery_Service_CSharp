@@ -1,0 +1,34 @@
+﻿@model CancelOrderViewModel
+@{
+    ViewData["Title"] = "Отмена заказа";
+}
+
+<h2>Отмена заказа @Model.ExternalNumber</h2>
+
+@if (Model.InDelivery)
+{
+    <p>
+        <strong>Заказ уже у курьера.</strong> После отмены курьер станет «Свободен»
+        и сможет взять заказ из очереди.
+    </p>
+}
+
+<form asp-action="Cancel" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Version" />
+    <input type="hidden" asp-for="ExternalNumber" />
+    <input type="hidden" asp-for="InDelivery" />
+
+    <div>
+        <label asp-for="Reason">Причина отмены</label><br />
+        <textarea asp-for="Reason" rows="4" cols="60"></textarea>
+        <span asp-validation-for="Reason" style="color:red"></span>
+    </div>
+
+    <p>
+        <button type="submit">Отменить заказ</button>
+        <a asp-action="Details" asp-route-id="@Model.Id">Назад</a>
+    </p>
+</form>
