@@ -3,6 +3,7 @@ using DeliveryService.Domain.Models.Statuses;
 using DeliveryService.Domain.Services;
 using DeliveryService.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using DeliveryService.Domain.Models.Roles;
 
 namespace DeliveryService.Services;
 
@@ -10,11 +11,14 @@ public class OrderService
 {
     private readonly DeliveryDbContext _db;
     private readonly AssignmentService _assignment;
+    private readonly ExcludedCouriersStore _excluded;
 
-    public OrderService(DeliveryDbContext db, AssignmentService assignment)
+
+    public OrderService(DeliveryDbContext db, AssignmentService assignment, ExcludedCouriersStore excluded)
     {
         _db = db;
         _assignment = assignment;
+        _excluded = excluded;
     }
 
     public async Task<CreateOrderResult> CreateAsync(long customerId, CreateOrderData data, EventChannel channel)
@@ -84,6 +88,7 @@ public class OrderService
 
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
+        _excluded.Remove(orderId);
         return CancelResult.Cancelled;
     }
 
@@ -149,9 +154,60 @@ public class OrderService
             await tx.CommitAsync();
         }
 
+        _excluded.Remove(orderId);
         if (courierFreed) await _assignment.RunAsync();
 
         return CancelResult.Cancelled;
+    }
+
+
+    public static async Task<long> ApplyReturnToQueueAsync(
+    DeliveryDbContext db, Order order, SupportEmployee staff, string reason)
+    {
+        var courierId = order.CourierId!.Value;
+        var courier = await db.Couriers.FirstAsync(c => c.Id == courierId);
+
+        var before = order.Status;
+        courier.ReleaseFromOrder(); 
+        order.ReturnToQueue();       
+        db.OrderEvents.Add(new OrderEvent(order.Id, OrderEventType.ReturnedToQueue,
+            before, order.Status, staff, reason, EventChannel.Web));
+
+        return courierId;
+    }
+
+    public async Task<ReturnToQueueResult> ReturnToQueueAsync(
+        long staffId, long orderId, uint expectedVersion, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new ArgumentException("Причина возврата обязательна", nameof(reason));
+
+        long courierId;
+
+        await using (var tx = await _db.Database.BeginTransactionAsync())
+        {
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({AssignmentService.LockKey})");
+            _db.ChangeTracker.Clear();
+
+            var staff = await _db.SupportStaff.FirstOrDefaultAsync(s => s.Id == staffId && s.IsActive)
+                ?? throw new InvalidOperationException("Сотрудник не найден или заблокирован");
+
+            var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+            if (order is null) return ReturnToQueueResult.NotFound;
+            if (!OrderStateRules.CanReturnToQueue(order.Status)) return ReturnToQueueResult.NotAllowed;
+
+            _db.Entry(order).Property(o => o.Version).OriginalValue = expectedVersion;
+
+            courierId = await ApplyReturnToQueueAsync(_db, order, staff, reason.Trim());
+            await _db.SaveChangesAsync();
+
+            _excluded.Add(orderId, courierId);
+            try { await tx.CommitAsync(); }
+            catch { _excluded.Remove(orderId, courierId); throw; }
+        }
+
+        await _assignment.RunAsync();   
+        return ReturnToQueueResult.Returned;
     }
 
     private Task<Order?> FindAsync(long customerId, string externalNumber) =>

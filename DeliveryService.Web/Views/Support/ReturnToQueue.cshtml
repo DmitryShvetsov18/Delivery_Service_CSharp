@@ -1,0 +1,32 @@
+﻿@model ReturnToQueueViewModel
+@{
+    ViewData["Title"] = "Возврат в очередь";
+}
+
+<h2>Возврат заказа @Model.ExternalNumber в очередь</h2>
+
+<p>
+    Курьер <strong>@(Model.CourierName ?? "—")</strong> будет освобождён и не получит этот заказ повторно.
+    Заказ встанет в очередь первым и уйдёт другому подходящему курьеру. Если подходящих курьеров,
+    кроме прежнего, нет, он будет ждать в очереди (выход: отмена заказа).
+</p>
+
+<form asp-action="ReturnToQueue" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Version" />
+    <input type="hidden" asp-for="ExternalNumber" />
+    <input type="hidden" asp-for="CourierName" />
+
+    <div>
+        <label asp-for="Reason">Причина возврата</label><br />
+        <textarea asp-for="Reason" rows="4" cols="60"></textarea>
+        <span asp-validation-for="Reason" style="color:red"></span>
+    </div>
+
+    <p>
+        <button type="submit">Вернуть в очередь</button>
+        <a asp-action="Details" asp-route-id="@Model.Id">Назад</a>
+    </p>
+</form>

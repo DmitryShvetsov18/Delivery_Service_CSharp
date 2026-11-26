@@ -34,6 +34,7 @@ builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<ApiKeyService>();
 builder.Services.AddScoped<CourierService>();
+builder.Services.AddSingleton<ExcludedCouriersStore>();
 
 var app = builder.Build();
 

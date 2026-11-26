@@ -12,6 +12,8 @@ public abstract class DbTestBase
 {
     private NpgsqlDataSource? _ds;
     protected long CustomerId;
+    protected ExcludedCouriersStore Excluded = new();
+
 
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
@@ -40,6 +42,7 @@ public abstract class DbTestBase
     [SetUp]
     public async Task SetUp()
     {
+        Excluded = new ExcludedCouriersStore();
         await using var db = NewDb();
         await db.Database.ExecuteSqlRawAsync("TRUNCATE order_events, order_items, orders RESTART IDENTITY");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM users WHERE role <> 'admin'");
@@ -65,9 +68,12 @@ public abstract class DbTestBase
     protected async Task<CreateOrderResult> CreateOrder(string externalNumber, params OrderItemData[] items)
     {
         await using var db = NewDb();
-        var service = new OrderService(db, new AssignmentService(db));
+        var service = NewOrderService(db);
         var data = new CreateOrderData(externalNumber, "Адрес доставки", "Сергей", "Иванов",
             null, "+79001234567", items);
         return await service.CreateAsync(CustomerId, data, EventChannel.Web);
     }
+
+    protected OrderService NewOrderService(DeliveryDbContext db) =>
+    new(db, new AssignmentService(db, Excluded), Excluded);
 }

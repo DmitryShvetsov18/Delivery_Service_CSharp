@@ -10,7 +10,12 @@ public class AssignmentService
 {
     public const long LockKey = 1001;
     private readonly DeliveryDbContext _db;
-    public AssignmentService(DeliveryDbContext db) => _db = db;
+    private readonly ExcludedCouriersStore _excluded;
+    public AssignmentService(DeliveryDbContext db, ExcludedCouriersStore excluded)
+    {
+        _db = db;
+        _excluded = excluded;
+    }
 
     public async Task<int> RunAsync()
     {
@@ -30,12 +35,13 @@ public class AssignmentService
             .ToListAsync();
 
         int assigned = 0;
+        var assignedIds = new List<long>();
         foreach (var order in queue)
         {
             if (free.Count == 0) break;
 
             var courier = free
-                .Where(c => CapacityChecker.Fits(order, c))
+                .Where(c => !_excluded.IsExcluded(order.Id, c.Id) && CapacityChecker.Fits(order, c))
                 .OrderBy(c => c.DeliveriesToday)
                 .ThenBy(c => c.BodyVolume * CapacityChecker.FillFactor - order.OrderTotalVolume)
                 .ThenBy(c => c.Id)
@@ -49,11 +55,13 @@ public class AssignmentService
                 before, order.Status, null, null, EventChannel.System));
 
             free.Remove(courier);
+            assignedIds.Add(order.Id);
             assigned++;
         }
 
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
+        foreach (var id in assignedIds) _excluded.Remove(id);
         return assigned;
     }
 }

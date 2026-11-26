@@ -195,6 +195,63 @@ public class SupportController : Controller
         return RedirectToAction(nameof(Details), new { id = m.Id });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> ReturnToQueue(long id)
+    {
+        var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
+        if (order is null) return NotFound();
+
+        if (!OrderStateRules.CanReturnToQueue(order.Status))
+        {
+            TempData["Error"] = "В очередь можно вернуть только заказ «В доставке»";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var courierName = await _db.Couriers.AsNoTracking()
+            .Where(c => c.Id == order.CourierId)
+            .Select(c => c.LastName + " " + c.FirstName)
+            .FirstOrDefaultAsync();
+
+        return View(new ReturnToQueueViewModel
+        {
+            Id = order.Id,
+            Version = order.Version,
+            ExternalNumber = order.ExternalNumber,
+            CourierName = courierName
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReturnToQueue(ReturnToQueueViewModel m)
+    {
+        if (!ModelState.IsValid) return View(m);
+
+        ReturnToQueueResult result;
+        try
+        {
+            result = await _orders.ReturnToQueueAsync(CurrentUserId, m.Id, m.Version, m.Reason);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Заказ изменился, пока вы оформляли возврат. Возврат не выполнен, показаны актуальные данные";
+            return RedirectToAction(nameof(Details), new { id = m.Id });
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Details), new { id = m.Id });
+        }
+
+        switch (result)
+        {
+            case ReturnToQueueResult.Returned: TempData["Message"] = "Заказ возвращён в очередь"; break;
+            case ReturnToQueueResult.NotAllowed: TempData["Error"] = "В очередь можно вернуть только заказ «В доставке»"; break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Details), new { id = m.Id });
+    }
+
+
     private async Task<List<OrderRow>> ToRowsAsync(IQueryable<Order> query)
     {
         var orders = await query.AsNoTracking().ToListAsync();

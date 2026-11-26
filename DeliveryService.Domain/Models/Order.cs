@@ -87,6 +87,15 @@ namespace DeliveryService.Domain.Models
             RecipientsPhoneNumber = data.Phone;
         }
 
+        public void ReturnToQueue()
+        {
+            if (!OrderStateRules.CanReturnToQueue(Status))
+                throw new InvalidOperationException("Вернуть в очередь можно только заказ «В доставке»");
+            Status = OrderStatus.Created;
+            CourierId = null;    
+            AssignedAt = null;
+        }
+
         public void Cancel()
         {
             if (!OrderStateRules.CanCancelBySupport(Status))
