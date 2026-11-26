@@ -74,6 +74,9 @@ public abstract class DbTestBase
         return await service.CreateAsync(CustomerId, data, EventChannel.Web);
     }
 
+    protected CourierService NewCourierService(DeliveryDbContext db) =>
+    new(db, new AssignmentService(db, Excluded), Excluded);
+
     protected OrderService NewOrderService(DeliveryDbContext db) =>
     new(db, new AssignmentService(db, Excluded), Excluded);
 }

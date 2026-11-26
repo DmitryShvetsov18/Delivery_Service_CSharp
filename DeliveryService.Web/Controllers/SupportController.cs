@@ -18,11 +18,13 @@ public class SupportController : Controller
     private const int MinPhoneDigits = 4;
     private readonly DeliveryDbContext _db;
     private readonly OrderService _orders;
+    private readonly CourierService _couriers;
 
-    public SupportController(DeliveryDbContext db, OrderService orders)
+    public SupportController(DeliveryDbContext db, OrderService orders, CourierService couriers)
     {
         _db = db;
         _orders = orders;
+        _couriers = couriers;
     }
 
     private long CurrentUserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -251,6 +253,52 @@ public class SupportController : Controller
         return RedirectToAction(nameof(Details), new { id = m.Id });
     }
 
+    public async Task<IActionResult> Couriers()
+    {
+        var couriers = await _db.Couriers.AsNoTracking()
+            .Where(c => c.IsActive && c.Status != CourierStatus.OffShift)
+            .OrderBy(c => c.LastName).ThenBy(c => c.FirstName)
+            .ToListAsync();
+
+        var ids = couriers.Select(c => c.Id).ToList();
+        var orders = await _db.Orders.AsNoTracking()
+            .Where(o => o.Status == OrderStatus.InDelivery && o.CourierId != null && ids.Contains(o.CourierId.Value))
+            .ToListAsync();
+
+        var rows = couriers
+            .Select(c => new CourierRow(c, orders.FirstOrDefault(o => o.CourierId == c.Id)))
+            .ToList();
+        return View(new CouriersViewModel(rows));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForceEndShift(long id)
+    {
+        ForceEndShiftResult result;
+        try
+        {
+            result = await _couriers.ForceEndShiftAsync(CurrentUserId, id);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Состояние курьера или заказа только что изменилось. Смена не завершена, проверьте список и повторите";
+            return RedirectToAction(nameof(Couriers));
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Couriers));
+        }
+
+        switch (result)
+        {
+            case ForceEndShiftResult.Done: TempData["Message"] = "Смена курьера завершена"; break;
+            case ForceEndShiftResult.DoneOrderReturned: TempData["Message"] = "Смена завершена, заказ возвращён в очередь"; break;
+            case ForceEndShiftResult.NotOnShift: TempData["Error"] = "Курьер уже не на смене"; break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Couriers));
+    }
 
     private async Task<List<OrderRow>> ToRowsAsync(IQueryable<Order> query)
     {

@@ -21,6 +21,7 @@
             if (User.IsInRole("Support") || User.IsInRole("Admin"))
             {
                 <a asp-controller="Support" asp-action="Index">Поддержка</a>
+                <a asp-controller="Support" asp-action="Couriers">Курьеры</a>
             }
             <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
                 <button type="submit">Выйти (@User.Identity.Name)</button>

@@ -8,6 +8,8 @@ namespace DeliveryService.Web.Models;
 public record OrderRow(Order Order, string? CourierName);
 public record ActiveOrdersViewModel(IReadOnlyList<OrderRow> Queue, IReadOnlyList<OrderRow> InDelivery);
 public record SearchViewModel(string Phone, IReadOnlyList<OrderRow> Rows, string? Message);
+public record CourierRow(Courier Courier, Order? CurrentOrder);
+public record CouriersViewModel(IReadOnlyList<CourierRow> Rows);
 
 public record OrderDetailsViewModel(
     Order Order, string CustomerName, Courier? Courier, IReadOnlyList<OrderEvent> Events)
@@ -25,6 +27,14 @@ public static class StatusNames
         OrderStatus.InDelivery => "В доставке",
         OrderStatus.Delivered => "Доставлен",
         OrderStatus.Cancelled => "Отменён",
+        _ => s.ToString()
+    };
+
+    public static string Of(CourierStatus s) => s switch
+    {
+        CourierStatus.Free => "Свободен",
+        CourierStatus.Busy => "Занят",
+        CourierStatus.OffShift => "Не на смене",
         _ => s.ToString()
     };
 
