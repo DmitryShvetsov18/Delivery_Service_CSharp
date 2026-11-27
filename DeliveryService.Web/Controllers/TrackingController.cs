@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DeliveryService.Web.Controllers;
 
 [AllowAnonymous]
+[EnableRateLimiting(TrackingRateLimitOptions.PolicyName)]
 public class TrackingController : Controller
 {
     private readonly DeliveryDbContext _db;

@@ -2,7 +2,11 @@ using DeliveryService.Infrastructure;
 using DeliveryService.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Globalization;
-using System.Security.Claims;
+using System.Threading.RateLimiting;
+using DeliveryService.Web;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
@@ -36,13 +40,52 @@ builder.Services.AddScoped<ApiKeyService>();
 builder.Services.AddScoped<CourierService>();
 builder.Services.AddSingleton<ExcludedCouriersStore>();
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                             | ForwardedHeaders.XForwardedProto
+                             | ForwardedHeaders.XForwardedHost;
+
+    if (builder.Configuration.GetValue<bool>("ForwardedHeaders:TrustAnyProxy"))
+    {
+        options.KnownIPNetworks.Clear(); 
+        options.KnownProxies.Clear();
+    }
+});
+
+// Ограничение частоты запросов для публичной страницы отслеживания
+builder.Services.Configure<TrackingRateLimitOptions>(
+    builder.Configuration.GetSection(TrackingRateLimitOptions.SectionName));
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(TrackingRateLimitOptions.PolicyName, httpContext =>
+    {
+        var cfg = httpContext.RequestServices.GetRequiredService<IOptions<TrackingRateLimitOptions>>().Value;
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = cfg.PermitLimit,
+            Window = TimeSpan.FromSeconds(cfg.WindowSeconds),
+            QueueLimit = 0   // лишний запрос не ждёт, а сразу получает 429
+        });
+    });
+
+    options.OnRejected = TooManyRequestsPage.WriteAsync;
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
     await DbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<DeliveryDbContext>());
 
+app.UseForwardedHeaders();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();   // строго до UseAuthorization
 app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
