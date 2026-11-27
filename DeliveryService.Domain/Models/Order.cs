@@ -29,7 +29,7 @@ namespace DeliveryService.Domain.Models
         public long Id { get; private set; }
         public long CustomerId { get; private set; }
         public long? CourierId { get; private set; }
-        public string? PublicCode { get; private set; }
+        public string PublicCode { get; private set; }
         public string ExternalNumber { get; private set; }
         public string PickupAddress { get; private set; }
         public string DeliveryAddress { get; private set; } = null!;

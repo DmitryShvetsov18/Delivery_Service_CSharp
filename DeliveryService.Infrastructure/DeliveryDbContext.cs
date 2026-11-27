@@ -121,7 +121,7 @@ public class DeliveryDbContext : DbContext
                     "(assigned_at IS NULL OR assigned_at >= created_at) AND (completed_at IS NULL OR completed_at >= created_at)");
             });
 
-            e.Property(o => o.PublicCode).HasMaxLength(16);
+            e.Property(o => o.PublicCode).IsRequired().HasMaxLength(16);
             e.Property(o => o.ExternalNumber).HasMaxLength(64);
             e.Property(o => o.RecipientsFirstName).HasMaxLength(100);
             e.Property(o => o.RecipientsLastName).HasMaxLength(100);

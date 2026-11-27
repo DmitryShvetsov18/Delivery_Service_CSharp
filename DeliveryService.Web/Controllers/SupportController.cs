@@ -6,8 +6,8 @@ using DeliveryService.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using DeliveryService.Services;
 using System.Security.Claims;
+using DeliveryService.Services;
 
 namespace DeliveryService.Web.Controllers;
 

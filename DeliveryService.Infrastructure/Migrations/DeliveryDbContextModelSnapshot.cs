@@ -78,6 +78,7 @@ namespace DeliveryService.Infrastructure.Migrations
                         .HasColumnName("pickup_address");
 
                     b.Property<string>("PublicCode")
+                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("public_code");
