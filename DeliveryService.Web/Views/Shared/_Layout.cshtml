@@ -26,8 +26,14 @@
             <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
                 <button type="submit">Выйти (@User.Identity.Name)</button>
             </form>
-        }
-    </header>
+            }
+            else
+            {
+            <form asp-controller="Account" asp-action="Login" method="get" style="display:inline">
+                <button type="submit">Войти</button>
+            </form>
+            }
+        </header>
     <hr />
     <main>
         @RenderBody()
