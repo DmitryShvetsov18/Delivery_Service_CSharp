@@ -5,6 +5,7 @@ using DeliveryService.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DeliveryService.Web.Models;
 
 namespace DeliveryService.Web.Controllers;
 
@@ -34,6 +35,51 @@ public class CourierController : Controller
             .Include(o => o.OrderItems)
             .FirstOrDefaultAsync(o => o.CourierId == CurrentUserId && o.Status == OrderStatus.InDelivery);
         return View(order);   // null: заказа нет, view покажет сообщение
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Vehicle()
+    {
+        var c = await _db.Couriers.AsNoTracking().FirstAsync(c => c.Id == CurrentUserId);
+        if (c.Status == CourierStatus.Busy)
+        {
+            TempData["Error"] = "Нельзя менять ТС, пока курьер занят";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(new VehicleViewModel
+        {
+            LengthCm = c.BodyLengthCm,
+            WidthCm = c.BodyWidthCm,
+            HeightCm = c.BodyHeightCm,
+            CapacityKg = c.CarryingCapacityKg
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Vehicle(VehicleViewModel m)
+    {
+        if (!ModelState.IsValid) return View(m);
+
+        return await Run(
+            () => _courier.UpdateVehicleAsync(CurrentUserId, m.LengthCm, m.WidthCm, m.HeightCm, m.CapacityKg),
+            nameof(Index),
+            "Параметры ТС обновлены");
+    }
+
+    private async Task<IActionResult> Run(Func<Task> action, string redirectTo, string? success = null)
+    {
+        try
+        {
+            await action();
+            if (success is not null) TempData["Message"] = success;
+        }
+        catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Заказ только что изменился. Проверьте текущее состояние и повторите действие";
+        }
+        return RedirectToAction(redirectTo);
     }
 
     [HttpPost, ValidateAntiForgeryToken]

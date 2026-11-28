@@ -11,6 +11,10 @@
 {
     <p style="color:red">@err</p>
 }
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
 
 <p>
     Состояние: <strong>
@@ -24,7 +28,18 @@
 </strong>
 </p>
 <p>Доставок сегодня: @Model.DeliveriesToday</p>
+
 <p>ТС: @Model.BodyLengthCm × @Model.BodyWidthCm × @Model.BodyHeightCm см, грузоподъёмность @Model.CarryingCapacityKg кг</p>
+
+@if (Model.Status == CourierStatus.Busy)
+{
+    <p><small>Параметры ТС можно менять, когда нет заказа в доставке.</small></p>
+}
+else
+{
+    <p><a asp-action="Vehicle">Изменить параметры ТС</a></p>
+}
+
 
 @if (Model.Status == CourierStatus.OffShift)
 {

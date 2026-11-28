@@ -28,6 +28,25 @@ public class CourierService
         await _assignment.RunAsync();  
     }
 
+    public async Task UpdateVehicleAsync(long courierId, decimal lengthCm, decimal widthCm,
+    decimal heightCm, decimal capacityKg)
+    {
+        await using (var tx = await _db.Database.BeginTransactionAsync())
+        {
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({AssignmentService.LockKey})");
+            _db.ChangeTracker.Clear();
+
+            var courier = await GetCourierAsync(courierId);
+            courier.UpdateVehicle(Math.Round(lengthCm, 1), Math.Round(widthCm, 1),
+                Math.Round(heightCm, 1), Math.Round(capacityKg, 2));
+
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+
+        await _assignment.RunAsync();
+    }
+
     public async Task EndShiftAsync(long courierId)
     {
         var courier = await GetCourierAsync(courierId);
