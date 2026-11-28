@@ -33,7 +33,6 @@ namespace DeliveryService.Domain.Models.Roles
         public decimal BodyWidthCm { get; private set; }
         public decimal BodyVolume => (BodyLengthCm * BodyHeightCm * BodyWidthCm) / 1_000_000m;
         public decimal CarryingCapacityKg { get; private set; }
-        public int DeliveriesToday { get; private set; }
 
         public void StartShift()
         {
@@ -61,7 +60,6 @@ namespace DeliveryService.Domain.Models.Roles
             if (Status != CourierStatus.Busy)
                 throw new InvalidOperationException("У курьера нет заказа в доставке");
             Status = CourierStatus.Free;
-            DeliveriesToday++;
         }
 
         public void ReleaseFromOrder()

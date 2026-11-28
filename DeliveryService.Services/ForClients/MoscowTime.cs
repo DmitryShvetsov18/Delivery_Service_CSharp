@@ -12,4 +12,11 @@ public static class MoscowTime
 
     public static string Format(DateTime utc) =>
         FromUtc(utc).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) + " " + Label;
+
+    public static DateTime StartOfDayUtc(DateTime nowUtc)
+    {
+        var local = FromUtc(nowUtc);            
+        var dayStartLocal = local.Date;        
+        return DateTime.SpecifyKind(dayStartLocal - Offset, DateTimeKind.Utc);
+    }
 }

@@ -319,11 +319,9 @@ namespace DeliveryService.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
 
-                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_users_customer", "role <> 'customer' OR (name IS NOT NULL AND contact_phone IS NOT NULL AND pickup_address IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
 
                             t.HasCheckConstraint("ck_users_staff", "role NOT IN ('support', 'admin') OR (first_name IS NOT NULL AND last_name IS NOT NULL)");
                         });
@@ -363,10 +361,6 @@ namespace DeliveryService.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("contact_phone");
 
-                    b.Property<int>("DeliveriesToday")
-                        .HasColumnType("integer")
-                        .HasColumnName("deliveries_today");
-
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -398,11 +392,9 @@ namespace DeliveryService.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
 
-                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_users_customer", "role <> 'customer' OR (name IS NOT NULL AND contact_phone IS NOT NULL AND pickup_address IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
 
                             t.HasCheckConstraint("ck_users_staff", "role NOT IN ('support', 'admin') OR (first_name IS NOT NULL AND last_name IS NOT NULL)");
                         });
@@ -449,11 +441,9 @@ namespace DeliveryService.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
 
-                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_users_customer", "role <> 'customer' OR (name IS NOT NULL AND contact_phone IS NOT NULL AND pickup_address IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
 
                             t.HasCheckConstraint("ck_users_staff", "role NOT IN ('support', 'admin') OR (first_name IS NOT NULL AND last_name IS NOT NULL)");
                         });
@@ -492,11 +482,9 @@ namespace DeliveryService.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
 
-                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_users_customer", "role <> 'customer' OR (name IS NOT NULL AND contact_phone IS NOT NULL AND pickup_address IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
 
                             t.HasCheckConstraint("ck_users_staff", "role NOT IN ('support', 'admin') OR (first_name IS NOT NULL AND last_name IS NOT NULL)");
                         });
@@ -518,11 +506,9 @@ namespace DeliveryService.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
 
-                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                            t.HasCheckConstraint("ck_users_courier", "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL AND contact_phone IS NOT NULL AND status IS NOT NULL AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL AND carrying_capacity_kg IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_users_customer", "role <> 'customer' OR (name IS NOT NULL AND contact_phone IS NOT NULL AND pickup_address IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
 
                             t.HasCheckConstraint("ck_users_staff", "role NOT IN ('support', 'admin') OR (first_name IS NOT NULL AND last_name IS NOT NULL)");
                         });

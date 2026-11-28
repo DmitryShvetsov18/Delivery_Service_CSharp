@@ -265,8 +265,11 @@ public class SupportController : Controller
             .Where(o => o.Status == OrderStatus.InDelivery && o.CourierId != null && ids.Contains(o.CourierId.Value))
             .ToListAsync();
 
+        var today = await CourierStats.DeliveredTodayByCourierAsync(
+            _db, couriers.Select(c => c.Id).ToList(), DateTime.UtcNow);
+
         var rows = couriers
-            .Select(c => new CourierRow(c, orders.FirstOrDefault(o => o.CourierId == c.Id)))
+            .Select(c => new CourierRow(c, orders.FirstOrDefault(o => o.CourierId == c.Id), today.GetValueOrDefault(c.Id)))
             .ToList();
         return View(new CouriersViewModel(rows));
     }

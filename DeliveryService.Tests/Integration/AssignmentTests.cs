@@ -34,6 +34,23 @@ public class AssignmentTests : DbTestBase
         return await db.Couriers.AsNoTracking().SingleAsync(c => c.Login == login);
     }
 
+    private async Task SeedDeliveredTodayAsync(string courierLogin, int count)
+    {
+        await using var db = NewDb();
+        var courier = await db.Couriers.FirstAsync(c => c.Login == courierLogin);
+
+        for (var i = 0; i < count; i++)
+        {
+            var item = new OrderItem("Книга", 1, 0.5m, 20, 15, 3);
+            var order = new Order(CustomerId, $"HIST-{courierLogin}-{i}", PublicCodeGenerator.Generate(),
+                "Склад, 1", "Адрес доставки", "Имя", "Фамилия", null, "+70000000009", new[] { item });
+            order.AssignTo(courier); 
+            order.Complete();        
+            db.Orders.Add(order);
+        }
+        await db.SaveChangesAsync();
+    }
+
     [Test]
     public async Task OrderA_GoesToSmallVan_AndWritesEvents()
     {
@@ -86,8 +103,7 @@ public class AssignmentTests : DbTestBase
     [Test]
     public async Task Courier_WithFewerDeliveries_IsChosenFirst()
     {
-        await using (var db = NewDb())
-            await db.Database.ExecuteSqlRawAsync("UPDATE users SET deliveries_today = 5 WHERE login = 'courier2'");
+        await SeedDeliveredTodayAsync("courier2", 5);
 
         await CreateOrder("A", OrderA);
 

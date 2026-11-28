@@ -34,6 +34,9 @@ public class AssignmentService
             .Where(c => c.IsActive && c.Status == CourierStatus.Free)
             .ToListAsync();
 
+        var doneToday = await CourierStats.DeliveredTodayByCourierAsync(
+            _db, free.Select(c => c.Id).ToList(), DateTime.UtcNow);
+
         int assigned = 0;
         var assignedIds = new List<long>();
         foreach (var order in queue)
@@ -42,7 +45,7 @@ public class AssignmentService
 
             var courier = free
                 .Where(c => !_excluded.IsExcluded(order.Id, c.Id) && CapacityChecker.Fits(order, c))
-                .OrderBy(c => c.DeliveriesToday)
+                .OrderBy(c => doneToday.GetValueOrDefault(c.Id))
                 .ThenBy(c => c.BodyVolume * CapacityChecker.FillFactor - order.OrderTotalVolume)
                 .ThenBy(c => c.Id)
                 .FirstOrDefault();

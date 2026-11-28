@@ -62,12 +62,11 @@ public class DeliveryDbContext : DbContext
                     "role <> 'courier' OR (first_name IS NOT NULL AND last_name IS NOT NULL " +
                     "AND contact_phone IS NOT NULL AND status IS NOT NULL " +
                     "AND body_length_cm IS NOT NULL AND body_width_cm IS NOT NULL AND body_height_cm IS NOT NULL " +
-                    "AND carrying_capacity_kg IS NOT NULL AND deliveries_today IS NOT NULL)");
+                    "AND carrying_capacity_kg IS NOT NULL)");
                 t.HasCheckConstraint("ck_users_body_length", "body_length_cm > 0");
                 t.HasCheckConstraint("ck_users_body_width", "body_width_cm > 0");
                 t.HasCheckConstraint("ck_users_body_height", "body_height_cm > 0");
                 t.HasCheckConstraint("ck_users_capacity", "carrying_capacity_kg > 0");
-                t.HasCheckConstraint("ck_users_deliveries", "deliveries_today >= 0");
             });
 
             e.Property(u => u.Login).HasMaxLength(64);

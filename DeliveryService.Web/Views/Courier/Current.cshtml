@@ -1,4 +1,5 @@
 ﻿@model DeliveryService.Domain.Models.Order?
+@using DeliveryService.Services
 @{
     ViewData["Title"] = "Текущий заказ";
 }
@@ -12,7 +13,7 @@
 else
 {
     <p>Номер заказа: @Model.ExternalNumber</p>
-    <p>Назначен: @Model.AssignedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+    <p>Назначен: @(Model.AssignedAt is { } assignedAt ? MoscowTime.Format(assignedAt) : "—")</p>
     <p>Забрать по адресу: @Model.PickupAddress</p>
     <p>Доставить по адресу: <strong>@Model.DeliveryAddress</strong></p>
     <p>Получатель: @Model.RecipientsLastName @Model.RecipientsFirstName @Model.RecipientsMiddleName,

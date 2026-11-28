@@ -1,11 +1,12 @@
-﻿@model DeliveryService.Domain.Models.Roles.Courier
+﻿@model DeliveryService.Web.Models.CourierCabinetViewModel
 @using DeliveryService.Domain.Models.Statuses
 @{
     ViewData["Title"] = "Кабинет курьера";
+    var courier = Model.Courier;
 }
 
 <h2>Кабинет курьера</h2>
-<p>@Model.LastName @Model.FirstName (@User.Identity!.Name)</p>
+<p>@courier.LastName @courier.FirstName (@User.Identity!.Name)</p>
 
 @if (TempData["Error"] is string err)
 {
@@ -18,32 +19,19 @@
 
 <p>
     Состояние: <strong>
-    @(Model.Status switch
+    @(courier.Status switch
     {
         CourierStatus.OffShift => "Не на смене",
         CourierStatus.Free => "Свободен",
         CourierStatus.Busy => "Занят",
-        _ => Model.Status.ToString()
+        _ => courier.Status.ToString()
     })
 </strong>
 </p>
+<p>Доставок сегодня: @Model.DeliveriesToday <small>(сутки по МСК)</small></p>
+<p>ТС: @courier.BodyLengthCm × @courier.BodyWidthCm × @courier.BodyHeightCm см, грузоподъёмность @courier.CarryingCapacityKg кг</p>
 
-<p>Доставок сегодня: @Model.DeliveriesToday</p>
-<p><a asp-action="History">История доставок</a></p>
-
-<p>ТС: @Model.BodyLengthCm × @Model.BodyWidthCm × @Model.BodyHeightCm см, грузоподъёмность @Model.CarryingCapacityKg кг</p>
-
-@if (Model.Status == CourierStatus.Busy)
-{
-    <p><small>Параметры ТС можно менять, когда нет заказа в доставке.</small></p>
-}
-else
-{
-    <p><a asp-action="Vehicle">Изменить параметры ТС</a></p>
-}
-
-
-@if (Model.Status == CourierStatus.OffShift)
+@if (courier.Status == CourierStatus.OffShift)
 {
     <form asp-action="StartShift" method="post"><button type="submit">Начать смену</button></form>
 }
@@ -54,11 +42,18 @@ else
     </form>
 }
 
-@if (Model.Status == CourierStatus.Busy)
+@if (courier.Status == CourierStatus.Busy)
 {
     <p><a asp-action="Current">Текущий заказ</a></p>
+    <p><small>Параметры ТС можно менять, когда нет заказа в доставке.</small></p>
 }
-else if (Model.Status == CourierStatus.Free)
+else
 {
-    <p>Ожидайте назначения заказа. Обновите страницу, чтобы проверить.</p>
+    if (courier.Status == CourierStatus.Free)
+    {
+        <p>Ожидайте назначения заказа. Обновите страницу, чтобы проверить.</p>
+    }
+    <p><a asp-action="Vehicle">Изменить параметры ТС</a></p>
 }
+
+<p><a asp-action="History">История доставок</a></p>

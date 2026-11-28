@@ -59,7 +59,6 @@ public class OrderCancelTests
         Assert.Multiple(() =>
         {
             Assert.That(courier.Status, Is.EqualTo(CourierStatus.Free));
-            Assert.That(courier.DeliveriesToday, Is.EqualTo(0));
         });
     }
 

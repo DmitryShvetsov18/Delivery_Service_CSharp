@@ -27,7 +27,8 @@ public class CourierController : Controller
     public async Task<IActionResult> Index()
     {
         var courier = await _db.Couriers.AsNoTracking().FirstAsync(c => c.Id == CurrentUserId);
-        return View(courier);
+        var today = await CourierStats.DeliveredTodayAsync(_db, courier.Id, DateTime.UtcNow);
+        return View(new CourierCabinetViewModel(courier, today));
     }
 
     public async Task<IActionResult> Current()

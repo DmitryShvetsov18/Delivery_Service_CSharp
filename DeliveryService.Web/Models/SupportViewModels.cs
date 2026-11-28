@@ -8,7 +8,7 @@ namespace DeliveryService.Web.Models;
 public record OrderRow(Order Order, string? CourierName);
 public record ActiveOrdersViewModel(IReadOnlyList<OrderRow> Queue, IReadOnlyList<OrderRow> InDelivery);
 public record SearchViewModel(string Phone, IReadOnlyList<OrderRow> Rows, string? Message);
-public record CourierRow(Courier Courier, Order? CurrentOrder);
+public record CourierRow(Courier Courier, Order? CurrentOrder, int DeliveriesToday);
 public record CouriersViewModel(IReadOnlyList<CourierRow> Rows);
 
 public record OrderDetailsViewModel(
