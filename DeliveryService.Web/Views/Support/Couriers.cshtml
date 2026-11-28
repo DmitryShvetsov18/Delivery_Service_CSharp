@@ -36,6 +36,10 @@ else
                 <td>@c.LastName @c.FirstName</td>
                 <td>@c.ContactPhone</td>
                 <td>@StatusNames.Of(c.Status)</td>
+                @if (c.EndShiftAfterOrder)
+                {
+                    <small>(уйдёт со смены после заказа)</small>
+                }
                 <td>
                     @if (row.CurrentOrder is { } o)
                     {

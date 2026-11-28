@@ -54,7 +54,7 @@ public class CourierService
         await _db.SaveChangesAsync();
     }
 
-    public async Task CompleteDeliveryAsync(long courierId)
+    public async Task<bool> CompleteDeliveryAsync(long courierId)
     {
         var courier = await GetCourierAsync(courierId);
         var order = await _db.Orders
@@ -63,12 +63,21 @@ public class CourierService
 
         var before = order.Status;
         order.Complete();
-        courier.FinishDelivery();
+        var endedShift = courier.FinishDelivery();  
         _db.OrderEvents.Add(new OrderEvent(order.Id, OrderEventType.Delivered,
             before, order.Status, courier, null, EventChannel.Web));
 
-        await _db.SaveChangesAsync();   
-        await _assignment.RunAsync();
+        await _db.SaveChangesAsync();
+
+        if (!endedShift) await _assignment.RunAsync();
+        return endedShift;
+    }
+
+    public async Task SetEndShiftAfterOrderAsync(long courierId, bool value)
+    {
+        var courier = await GetCourierAsync(courierId);
+        courier.SetEndShiftAfterOrder(value);   
+        await _db.SaveChangesAsync();
     }
 
     public async Task<ForceEndShiftResult> ForceEndShiftAsync(long staffId, long courierId)

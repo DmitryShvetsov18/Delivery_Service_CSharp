@@ -33,10 +33,15 @@ public class CourierController : Controller
 
     public async Task<IActionResult> Current()
     {
+        var me = CurrentUserId;
         var order = await _db.Orders.AsNoTracking()
             .Include(o => o.OrderItems)
-            .FirstOrDefaultAsync(o => o.CourierId == CurrentUserId && o.Status == OrderStatus.InDelivery);
-        return View(order);   // null: заказа нет, view покажет сообщение
+            .FirstOrDefaultAsync(o => o.CourierId == me && o.Status == OrderStatus.InDelivery);
+        var flag = await _db.Couriers.AsNoTracking()
+            .Where(c => c.Id == me)
+            .Select(c => c.EndShiftAfterOrder)
+            .FirstAsync();
+        return View(new CurrentOrderViewModel(order, flag));  
     }
 
     [HttpGet]
@@ -117,8 +122,21 @@ public class CourierController : Controller
     public Task<IActionResult> EndShift() => Run(() => _courier.EndShiftAsync(CurrentUserId), nameof(Index));
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> FinishDelivery() =>
-        Run(() => _courier.CompleteDeliveryAsync(CurrentUserId), nameof(Index));
+    public async Task<IActionResult> FinishDelivery()
+    {
+        var endedShift = false;
+        var result = await Run(
+            async () => endedShift = await _courier.CompleteDeliveryAsync(CurrentUserId),
+            nameof(Index));
+        if (endedShift) TempData["Message"] = "Доставка завершена, смена закончена по вашему флажку";
+        return result;
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> EndShiftAfterOrder(bool value, bool fromCabinet = false) =>
+        Run(() => _courier.SetEndShiftAfterOrderAsync(CurrentUserId, value),
+            fromCabinet ? nameof(Index) : nameof(Current),
+            value ? "После этого заказа смена завершится" : "Флажок снят, смена продолжится");
 
     private async Task<IActionResult> Run(Func<Task> action, string redirectTo)
     {

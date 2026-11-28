@@ -33,12 +33,14 @@ namespace DeliveryService.Domain.Models.Roles
         public decimal BodyWidthCm { get; private set; }
         public decimal BodyVolume => (BodyLengthCm * BodyHeightCm * BodyWidthCm) / 1_000_000m;
         public decimal CarryingCapacityKg { get; private set; }
+        public bool EndShiftAfterOrder { get; private set; }
 
         public void StartShift()
         {
             if (Status != CourierStatus.OffShift)
                 throw new InvalidOperationException("Смена уже начата");
             Status = CourierStatus.Free;
+            EndShiftAfterOrder = false;
         }
 
         public void EndShift()
@@ -46,6 +48,7 @@ namespace DeliveryService.Domain.Models.Roles
             if (Status == CourierStatus.Busy)
                 throw new InvalidOperationException("Нельзя завершить смену с заказом в доставке");
             Status = CourierStatus.OffShift;
+            EndShiftAfterOrder = false;
         }
 
         public void TakeOrder()
@@ -53,21 +56,18 @@ namespace DeliveryService.Domain.Models.Roles
             if (Status != CourierStatus.Free)
                 throw new InvalidOperationException("Заказ получает только свободный курьер");
             Status = CourierStatus.Busy;
+            EndShiftAfterOrder = false;  
         }
 
-        public void FinishDelivery()
-        {
-            if (Status != CourierStatus.Busy)
-                throw new InvalidOperationException("У курьера нет заказа в доставке");
-            Status = CourierStatus.Free;
-        }
+        public bool FinishDelivery() => LeaveOrder();
 
-        public void ReleaseFromOrder()
+        public void SetEndShiftAfterOrder(bool value)
         {
             if (Status != CourierStatus.Busy)
-                throw new InvalidOperationException("У курьера нет заказа в доставке");
-            Status = CourierStatus.Free;
+                throw new InvalidOperationException("Флажок можно менять только пока вы заняты заказом");
+            EndShiftAfterOrder = value;
         }
+        public bool ReleaseFromOrder() => LeaveOrder();
 
         public void UpdateVehicle(decimal lengthCm, decimal widthCm, decimal heightCm, decimal capacityKg)
         {
@@ -79,6 +79,22 @@ namespace DeliveryService.Domain.Models.Roles
             BodyWidthCm = widthCm;
             BodyHeightCm = heightCm;
             CarryingCapacityKg = capacityKg;
+        }
+
+        private bool LeaveOrder()
+        {
+            if (Status != CourierStatus.Busy)
+                throw new InvalidOperationException("У курьера нет заказа в доставке");
+
+            if (EndShiftAfterOrder)
+            {
+                Status = CourierStatus.OffShift;
+                EndShiftAfterOrder = false;
+                return true;
+            }
+
+            Status = CourierStatus.Free;
+            return false;
         }
     }
 }

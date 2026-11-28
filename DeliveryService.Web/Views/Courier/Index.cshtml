@@ -35,6 +35,16 @@
 {
     <form asp-action="StartShift" method="post"><button type="submit">Начать смену</button></form>
 }
+else if (courier.Status == CourierStatus.Busy)
+{
+    <form asp-action="EndShiftAfterOrder" method="post" style="display:inline">
+        <input type="hidden" name="value" value="@((!courier.EndShiftAfterOrder).ToString())" />
+        <input type="hidden" name="fromCabinet" value="true" />
+        <button type="submit">
+            @(courier.EndShiftAfterOrder ? "Снять флажок «завершить смену после заказа»" : "Завершить смену после заказа")
+        </button>
+    </form>
+}
 else
 {
     <form asp-action="EndShift" method="post" style="display:inline">
@@ -45,6 +55,10 @@ else
 @if (courier.Status == CourierStatus.Busy)
 {
     <p><a asp-action="Current">Текущий заказ</a></p>
+    @if (courier.EndShiftAfterOrder)
+    {
+        <p><strong>После текущего заказа смена завершится.</strong></p>
+    }
     <p><small>Параметры ТС можно менять, когда нет заказа в доставке.</small></p>
 }
 else

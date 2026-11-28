@@ -361,6 +361,12 @@ namespace DeliveryService.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("contact_phone");
 
+                    b.Property<bool>("EndShiftAfterOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("end_shift_after_order");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)

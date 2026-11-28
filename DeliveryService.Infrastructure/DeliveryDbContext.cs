@@ -49,6 +49,8 @@ public class DeliveryDbContext : DbContext
     {
         b.HasPostgresExtension("pgcrypto");
 
+        b.Entity<Courier>().Property(c => c.EndShiftAfterOrder).HasDefaultValue(false);
+
         // ================== ПОЛЬЗОВАТЕЛИ (одна таблица, дискриминатор role) ==================
         b.Entity<SystemUser>(e =>
         {
