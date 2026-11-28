@@ -22,6 +22,7 @@ public class CourierController : Controller
     }
 
     private long CurrentUserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private const int HistoryPageSize = 15;
 
     public async Task<IActionResult> Index()
     {
@@ -80,6 +81,32 @@ public class CourierController : Controller
             TempData["Error"] = "Заказ только что изменился. Проверьте текущее состояние и повторите действие";
         }
         return RedirectToAction(redirectTo);
+    }
+
+    public async Task<IActionResult> History(int page = 1)
+    {
+        var me = CurrentUserId;
+
+        var query = _db.Orders.AsNoTracking()
+            .Where(o => o.CourierId == me
+                     && (o.Status == OrderStatus.Delivered || o.Status == OrderStatus.Cancelled));
+
+        var total = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)HistoryPageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        var items = await query
+            .OrderByDescending(o => o.CompletedAt).ThenByDescending(o => o.Id)
+            .Skip((page - 1) * HistoryPageSize).Take(HistoryPageSize)
+            .Select(o => new { o.Id, o.ExternalNumber, o.DeliveryAddress, o.Status, o.AssignedAt, o.CompletedAt })
+            .ToListAsync();
+
+        var rows = items
+            .Select(o => new HistoryRow(o.Id, o.ExternalNumber, o.DeliveryAddress, o.Status,
+                o.AssignedAt, o.CompletedAt!.Value))
+            .ToList();
+
+        return View(new CourierHistoryViewModel(rows, page, totalPages, total));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
