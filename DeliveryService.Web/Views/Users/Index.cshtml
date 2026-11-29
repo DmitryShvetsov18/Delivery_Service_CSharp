@@ -1,5 +1,9 @@
 ﻿@using DeliveryService.Services
 @model IReadOnlyList<DeliveryService.Web.Models.UserRow>
+@using System.Security.Claims
+@{
+    var me = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+}
 @{
     ViewData["Title"] = "Учётные записи";
 }
@@ -37,7 +41,11 @@
             <td>@(u.IsActive ? "да" : "нет")</td>
             <td>@MoscowTime.Format(u.CreatedAtUtc)</td>
             <td>
-                @if (u.IsActive)
+                @if (u.Id == me)
+                {
+                    <small>это вы</small>
+                }
+                else if (u.IsActive)
                 {
                     <form asp-action="Block" asp-route-id="@u.Id" method="post" style="display:inline"
                           onsubmit="return confirm('Заблокировать «@u.Login»? Он будет сразу выведен из системы.');">

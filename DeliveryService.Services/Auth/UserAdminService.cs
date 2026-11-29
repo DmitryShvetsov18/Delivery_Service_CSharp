@@ -60,8 +60,10 @@ public class UserAdminService
         };
     }
 
-    public async Task<UserActionResult> BlockAsync(long userId)
+    public async Task<UserActionResult> BlockAsync(long userId, long actingUserId)
     {
+        if (userId == actingUserId) return UserActionResult.SelfBlock;
+
         await using var tx = await _db.Database.BeginTransactionAsync();
         await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({AssignmentService.LockKey})");
         _db.ChangeTracker.Clear();
@@ -70,10 +72,17 @@ public class UserAdminService
         if (user is null) return UserActionResult.NotFound;
         if (!user.IsActive) return UserActionResult.Unchanged;
 
+        if (user.Role == UserRole.Admin)
+        {
+            var otherActiveAdmins = await _db.Users.CountAsync(u =>
+                u.Role == UserRole.Admin && u.IsActive && u.Id != userId);
+            if (otherActiveAdmins == 0) return UserActionResult.LastAdmin;
+        }
+
         if (user is Courier courier)
         {
             if (courier.Status == CourierStatus.Busy) return UserActionResult.CourierBusy;
-            courier.EndShift(); 
+            courier.EndShift();
         }
 
         user.Block();
