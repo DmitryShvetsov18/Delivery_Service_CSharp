@@ -1,0 +1,45 @@
+﻿@model EditDeliveryViewModel
+@{
+    ViewData["Title"] = "Правка данных доставки";
+}
+
+<h2>Правка данных доставки</h2>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Version" />
+
+    <div>
+        <label asp-for="DeliveryAddress">Адрес доставки</label><br />
+        <input asp-for="DeliveryAddress" size="60" />
+        <span asp-validation-for="DeliveryAddress" style="color:red"></span>
+    </div>
+
+    <h3>Получатель</h3>
+    <div>
+        <label asp-for="RecipientLastName">Фамилия</label><br />
+        <input asp-for="RecipientLastName" />
+        <span asp-validation-for="RecipientLastName" style="color:red"></span>
+    </div>
+    <div>
+        <label asp-for="RecipientFirstName">Имя</label><br />
+        <input asp-for="RecipientFirstName" />
+        <span asp-validation-for="RecipientFirstName" style="color:red"></span>
+    </div>
+    <div>
+        <label asp-for="RecipientMiddleName">Отчество</label><br />
+        <input asp-for="RecipientMiddleName" />
+    </div>
+    <div>
+        <label asp-for="RecipientPhone">Телефон</label><br />
+        <input asp-for="RecipientPhone" type="tel" oninput="this.value = this.value.replace(/[^0-9+\-()\s]/g, '')" />
+        <span asp-validation-for="RecipientPhone" style="color:red"></span>
+    </div>
+
+    <p>
+        <button type="submit">Сохранить</button>
+        <a asp-action="Details" asp-route-id="@Model.Id">Отмена</a>
+    </p>
+</form>

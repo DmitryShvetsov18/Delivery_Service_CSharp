@@ -1,0 +1,18 @@
+﻿@model ActiveOrdersViewModel
+@{
+    ViewData["Title"] = "Кабинет поддержки";
+}
+
+<h2>Кабинет поддержки</h2>
+<p>
+    Вы вошли как <strong>@User.Identity!.Name</strong>
+    (@(User.IsInRole(AppRoles.Admin) ? "администратор" : "сотрудник поддержки")).
+</p>
+
+<partial name="_PhoneSearch" model="string.Empty" />
+
+<h3>Очередь («Оформлен»): @Model.Queue.Count</h3>
+<partial name="_OrdersTable" model="Model.Queue" />
+
+<h3>В доставке: @Model.InDelivery.Count</h3>
+<partial name="_OrdersTable" model="Model.InDelivery" />

@@ -1,0 +1,68 @@
+﻿@using DeliveryService.Services
+@model IReadOnlyList<DeliveryService.Web.Models.UserRow>
+@using System.Security.Claims
+@{
+    var me = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+}
+@{
+    ViewData["Title"] = "Учётные записи";
+}
+
+<h2>Учётные записи</h2>
+
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
+@if (TempData["Error"] is string err)
+{
+    <p style="color:red">@err</p>
+}
+
+<p><a asp-action="Create">Создать учётную запись</a></p>
+
+<table border="1" cellpadding="4">
+    <tr>
+        <th>Логин</th>
+        <th>Роль</th>
+        <th>Имя / название</th>
+        <th>Телефон</th>
+        <th>Активна</th>
+        <th>Создана</th>
+        <th>Действия</th>
+    </tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Login</td>
+            <td>@u.RoleTitle</td>
+            <td>@u.Title</td>
+            <td>@(u.Phone ?? "—")</td>
+            <td>@(u.IsActive ? "да" : "нет")</td>
+            <td>@MoscowTime.Format(u.CreatedAtUtc)</td>
+            <td>
+                @if (u.Id == me)
+                {
+                    <small>это вы</small>
+                }
+                else if (u.IsActive)
+                {
+                    <form asp-action="Block" asp-route-id="@u.Id" method="post" style="display:inline"
+                          onsubmit="return confirm('Заблокировать «@u.Login»? Он будет сразу выведен из системы.');">
+                        <button type="submit">Заблокировать</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Unblock" asp-route-id="@u.Id" method="post" style="display:inline">
+                        <button type="submit">Разблокировать</button>
+                    </form>
+                }
+                <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" style="display:inline"
+                      onsubmit="return confirm('Сбросить пароль «@u.Login»? Старый пароль перестанет работать.');">
+                    <button type="submit">Сбросить пароль</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

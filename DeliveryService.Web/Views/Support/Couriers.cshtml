@@ -1,0 +1,64 @@
+﻿@model CouriersViewModel
+@{
+    ViewData["Title"] = "Курьеры на смене";
+}
+
+<h2>Курьеры на смене</h2>
+
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
+@if (TempData["Error"] is string err)
+{
+    <p style="color:red">@err</p>
+}
+
+@if (Model.Rows.Count == 0)
+{
+    <p>Сейчас никто не на смене.</p>
+}
+else
+{
+    <table border="1" cellpadding="4">
+        <tr>
+            <th>Курьер</th>
+            <th>Телефон</th>
+            <th>Состояние</th>
+            <th>Текущий заказ</th>
+            <th>Доставок сегодня</th>
+            <th></th>
+        </tr>
+        @foreach (var row in Model.Rows)
+        {
+            var c = row.Courier;
+            <tr>
+                <td>@c.LastName @c.FirstName</td>
+                <td>@c.ContactPhone</td>
+                <td>@StatusNames.Of(c.Status)</td>
+                @if (c.EndShiftAfterOrder)
+                {
+                    <small>(уйдёт со смены после заказа)</small>
+                }
+                <td>
+                    @if (row.CurrentOrder is { } o)
+                    {
+                        <a asp-action="Details" asp-route-id="@o.Id">@o.ExternalNumber</a>
+                    }
+                    else
+                    {
+                        <text>—</text>
+                    }
+                </td>
+                <th>Доставок сегодня: </th>
+                <td>@row.DeliveriesToday</td>
+                <td>
+                    <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" style="display:inline"
+                          onsubmit="return confirm('Завершить смену курьера? Заказ в доставке вернётся в очередь.');">
+                        <button type="submit">Завершить смену</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+}

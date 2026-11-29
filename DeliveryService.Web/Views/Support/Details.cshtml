@@ -1,0 +1,102 @@
+﻿@model OrderDetailsViewModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = "Заказ " + o.ExternalNumber;
+}
+
+<h2>Заказ @o.ExternalNumber <small>(код @o.PublicCode)</small></h2>
+
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
+@if (TempData["Error"] is string err)
+{
+    <p style="color:red">@err</p>
+}
+
+<p>
+    Статус: <strong>@StatusNames.Of(o.Status)</strong>
+    @if (!Model.Editable)
+    {
+        <span>— заказ завершён, доступен только просмотр</span>
+    }
+</p>
+
+<h3>Данные заказа</h3>
+@if (Model.Editable)
+{
+    <p><a asp-action="Edit" asp-route-id="@o.Id">Изменить данные доставки</a></p>
+}
+@if (Model.CanCancel)
+{
+    <p><a asp-action="Cancel" asp-route-id="@o.Id">Отменить заказ</a></p>
+}
+@if (Model.CanReturnToQueue)
+{
+    <p><a asp-action="ReturnToQueue" asp-route-id="@o.Id">Вернуть в очередь</a></p>
+}
+<p>Заказчик: @Model.CustomerName</p>
+<p>Забрать по адресу: @o.PickupAddress</p>
+<p>Доставить по адресу: @o.DeliveryAddress</p>
+<p>Получатель: @o.RecipientsLastName @o.RecipientsFirstName @o.RecipientsMiddleName, тел. @o.RecipientsPhoneNumber</p>
+<p>
+    Создан: @o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+    @if (o.AssignedAt is { } assigned)
+    {
+        <text>; назначен: @assigned.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
+    }
+    @if (o.CompletedAt is { } completed)
+    {
+        <text>; завершён: @completed.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
+    }
+</p>
+
+<h3>Курьер</h3>
+@if (Model.Courier is { } c)
+{
+    <p>@c.LastName @c.FirstName @c.MiddleName, тел. @c.ContactPhone</p>
+}
+else
+{
+    <p>Не назначен.</p>
+}
+
+<h3>Позиции</h3>
+<table border="1" cellpadding="4">
+    <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th><th>Вес всего, кг</th><th>Объём всего, м³</th></tr>
+    @foreach (var i in o.OrderItems)
+    {
+        <tr>
+            <td>@i.Name</td>
+            <td>@i.Quantity</td>
+            <td>@i.UnitWeightKg.ToString("0.###")</td>
+            <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
+            <td>@i.TotalWeight.ToString("0.###")</td>
+            <td>@i.TotalVolume.ToString("0.####")</td>
+        </tr>
+    }
+</table>
+<p>Итого: @o.OrderTotalWeight.ToString("0.###") кг, @o.OrderTotalVolume.ToString("0.####") м³</p>
+
+<h3>Журнал событий</h3>
+<table border="1" cellpadding="4">
+    <tr><th>Время</th><th>Событие</th><th>Статус</th><th>Инициатор</th><th>Канал</th><th>Комментарий</th></tr>
+    @foreach (var e in Model.Events)
+    {
+        <tr>
+            <td>@e.EventDateTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+            <td>@StatusNames.Of(e.Type)</td>
+            <td>
+                @(e.OrderStatusBeforeEvent is { } before ? StatusNames.Of(before) : "—")
+                →
+                @(e.OrderStatusAfterEvent is { } after ? StatusNames.Of(after) : "—")
+            </td>
+            <td>@(e.UserInitiator?.Login ?? "система")</td>
+            <td>@StatusNames.Of(e.Channel)</td>
+            <td>@e.Comment</td>
+        </tr>
+    }
+</table>
+
+<p><a asp-action="Index">К активным заказам</a></p>

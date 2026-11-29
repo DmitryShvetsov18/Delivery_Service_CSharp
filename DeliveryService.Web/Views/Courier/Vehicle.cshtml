@@ -1,0 +1,33 @@
+﻿@model DeliveryService.Web.Models.VehicleViewModel
+@{
+    ViewData["Title"] = "Параметры ТС";
+}
+
+<h2>Параметры ТС</h2>
+<p>Менять параметры можно, пока у вас нет заказа в доставке.</p>
+
+<form asp-action="Vehicle" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+    <p>
+        <label asp-for="LengthCm"></label>
+        <input asp-for="LengthCm" />
+        <span asp-validation-for="LengthCm" style="color:red"></span>
+    </p>
+    <p>
+        <label asp-for="WidthCm"></label>
+        <input asp-for="WidthCm" />
+        <span asp-validation-for="WidthCm" style="color:red"></span>
+    </p>
+    <p>
+        <label asp-for="HeightCm"></label>
+        <input asp-for="HeightCm" />
+        <span asp-validation-for="HeightCm" style="color:red"></span>
+    </p>
+    <p>
+        <label asp-for="CapacityKg"></label>
+        <input asp-for="CapacityKg" />
+        <span asp-validation-for="CapacityKg" style="color:red"></span>
+    </p>
+    <button type="submit">Сохранить</button>
+    <a asp-action="Index">Отмена</a>
+</form>

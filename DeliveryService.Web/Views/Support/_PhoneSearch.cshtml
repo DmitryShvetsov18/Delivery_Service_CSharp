@@ -1,0 +1,9 @@
+﻿@model string
+
+<form asp-controller="Support" asp-action="Search" method="get">
+    <label>
+        Телефон получателя (от 4 цифр):
+        <input type="text" name="phone" value="@Model" />
+    </label>
+    <button type="submit">Найти</button>
+</form>

@@ -1,0 +1,62 @@
+﻿@model DeliveryService.Web.Models.CreateUserViewModel
+@{
+    ViewData["Title"] = "Новая учётная запись";
+}
+
+<h2>Новая учётная запись</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" style="color:red"></div>
+
+    <p>
+        <label asp-for="Role"></label>
+        <select asp-for="Role">
+            <option value="Customer">Заказчик</option>
+            <option value="Courier">Курьер</option>
+            <option value="Support">Сотрудник поддержки</option>
+            <option value="Admin">Администратор</option>
+        </select>
+    </p>
+
+    <p><label asp-for="Login"></label> <input asp-for="Login" autocomplete="off" /></p>
+    <p><small>Пароль будет сгенерирован автоматически и показан один раз после создания.</small></p>
+
+    <div data-roles="Customer">
+        <p><label asp-for="CompanyName"></label> <input asp-for="CompanyName" /></p>
+        <p><label asp-for="PickupAddress"></label> <input asp-for="PickupAddress" size="50" /></p>
+    </div>
+
+    <div data-roles="Courier Support Admin">
+        <p><label asp-for="LastName"></label> <input asp-for="LastName" /></p>
+        <p><label asp-for="FirstName"></label> <input asp-for="FirstName" /></p>
+        <p><label asp-for="MiddleName"></label> <input asp-for="MiddleName" /></p>
+    </div>
+
+    <div data-roles="Customer Courier">
+        <p><label asp-for="ContactPhone"></label> <input asp-for="ContactPhone" /></p>
+    </div>
+
+    <div data-roles="Courier">
+        <p><label asp-for="LengthCm"></label> <input asp-for="LengthCm" /></p>
+        <p><label asp-for="WidthCm"></label> <input asp-for="WidthCm" /></p>
+        <p><label asp-for="HeightCm"></label> <input asp-for="HeightCm" /></p>
+        <p><label asp-for="CapacityKg"></label> <input asp-for="CapacityKg" /></p>
+    </div>
+
+    <button type="submit">Создать</button>
+    <a asp-action="Index">Отмена</a>
+</form>
+
+<script>
+    (function () {
+        var select = document.getElementById('Role');
+        function sync() {
+            document.querySelectorAll('[data-roles]').forEach(function (el) {
+                var roles = el.getAttribute('data-roles').split(' ');
+                el.style.display = roles.indexOf(select.value) >= 0 ? '' : 'none';
+            });
+        }
+        select.addEventListener('change', sync);
+        sync();
+    })();
+</script>

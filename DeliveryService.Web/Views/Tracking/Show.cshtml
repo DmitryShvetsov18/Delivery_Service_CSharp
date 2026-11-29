@@ -1,0 +1,35 @@
+﻿@using DeliveryService.Services
+@model TrackingView
+@{
+    ViewData["Title"] = "Отслеживание заказа";
+}
+
+<h2>Отслеживание заказа</h2>
+
+<p>Статус: <strong>@Model.StatusTitle</strong></p>
+@if (Model.CompletedAtUtc is { } completed)
+{
+    <p>Завершён: @MoscowTime.Format(completed)</p>
+}
+<p>Заказчик: @Model.CustomerName, тел. @Model.CustomerPhone</p>
+
+<h3>Хронология</h3>
+@if (Model.Events.Count == 0)
+{
+    <p>Событий пока нет.</p>
+}
+else
+{
+    <table border="1" cellpadding="4">
+        <tr><th>Время</th><th>Событие</th></tr>
+        @foreach (var e in Model.Events)
+        {
+            <tr>
+                <td>@MoscowTime.Format(e.TimeUtc)</td>
+                <td>@e.Title</td>
+            </tr>
+        }
+    </table>
+}
+
+<p><a href="/track">Найти другой заказ</a></p>

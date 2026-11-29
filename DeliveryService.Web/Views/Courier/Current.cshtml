@@ -1,0 +1,64 @@
+﻿@using DeliveryService.Services
+@model DeliveryService.Web.Models.CurrentOrderViewModel
+@{
+    ViewData["Title"] = "Текущий заказ";
+    var order = Model.Order;
+}
+
+<h2>Текущий заказ</h2>
+
+@if (TempData["Error"] is string err)
+{
+    <p style="color:red">@err</p>
+}
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
+
+@if (order is null)
+{
+    <p>У вас нет заказа в доставке.</p>
+}
+else
+{
+    <p>Номер заказа: @order.ExternalNumber</p>
+    <p>Назначен: @(order.AssignedAt is { } assignedAt ? MoscowTime.Format(assignedAt) : "—")</p>
+    <p>Забрать по адресу: @order.PickupAddress</p>
+    <p>Доставить по адресу: <strong>@order.DeliveryAddress</strong></p>
+    <p>
+        Получатель: @order.RecipientsLastName @order.RecipientsFirstName @order.RecipientsMiddleName,
+        тел. @order.RecipientsPhoneNumber
+    </p>
+
+    <table border="1" cellpadding="4">
+        <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th></tr>
+        @foreach (var i in order.OrderItems)
+        {
+            <tr>
+                <td>@i.Name</td>
+                <td>@i.Quantity</td>
+                <td>@i.UnitWeightKg.ToString("0.##")</td>
+                <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
+            </tr>
+        }
+    </table>
+    <p>Итого: @order.OrderTotalWeight.ToString("0.##") кг, @order.OrderTotalVolume.ToString("0.####") м³</p>
+
+    <form asp-action="FinishDelivery" method="post">
+        <button type="submit">Завершить доставку</button>
+    </form>
+
+    <hr />
+    @if (Model.EndShiftAfterOrder)
+    {
+        <p><strong>После завершения этого заказа смена закончится.</strong></p>
+    }
+    <form asp-action="EndShiftAfterOrder" method="post">
+        <input type="hidden" name="value" value="@((!Model.EndShiftAfterOrder).ToString())" />
+        <button type="submit">
+            @(Model.EndShiftAfterOrder ? "Снять флажок «завершить смену после заказа»" : "Завершить смену после этого заказа")
+        </button>
+    </form>
+}
+<p><a asp-action="Index">В кабинет</a></p>
