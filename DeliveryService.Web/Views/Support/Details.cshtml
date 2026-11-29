@@ -4,99 +4,159 @@
     ViewData["Title"] = "Заказ " + o.ExternalNumber;
 }
 
-<h2>Заказ @o.ExternalNumber <small>(код @o.PublicCode)</small></h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h2 class="mb-1">
+            Заказ @o.ExternalNumber
+            <small class="text-muted fs-6">код <code>@o.PublicCode</code></small>
+        </h2>
+        <partial name="_OrderStatusBadge" model="o.Status" />
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Editable)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@o.Id">Изменить данные доставки</a>
+        }
+        @if (Model.CanReturnToQueue)
+        {
+            <a class="btn btn-outline-secondary" asp-action="ReturnToQueue" asp-route-id="@o.Id">Вернуть в очередь</a>
+        }
+        @if (Model.CanCancel)
+        {
+            <a class="btn btn-outline-danger" asp-action="Cancel" asp-route-id="@o.Id">Отменить заказ</a>
+        }
+    </div>
+</div>
 
-@if (TempData["Message"] is string msg)
+@if (!Model.Editable)
 {
-    <p style="color:green">@msg</p>
-}
-@if (TempData["Error"] is string err)
-{
-    <p style="color:red">@err</p>
-}
-
-<p>
-    Статус: <strong>@StatusNames.Of(o.Status)</strong>
-    @if (!Model.Editable)
-    {
-        <span>— заказ завершён, доступен только просмотр</span>
-    }
-</p>
-
-<h3>Данные заказа</h3>
-@if (Model.Editable)
-{
-    <p><a asp-action="Edit" asp-route-id="@o.Id">Изменить данные доставки</a></p>
-}
-@if (Model.CanCancel)
-{
-    <p><a asp-action="Cancel" asp-route-id="@o.Id">Отменить заказ</a></p>
-}
-@if (Model.CanReturnToQueue)
-{
-    <p><a asp-action="ReturnToQueue" asp-route-id="@o.Id">Вернуть в очередь</a></p>
-}
-<p>Заказчик: @Model.CustomerName</p>
-<p>Забрать по адресу: @o.PickupAddress</p>
-<p>Доставить по адресу: @o.DeliveryAddress</p>
-<p>Получатель: @o.RecipientsLastName @o.RecipientsFirstName @o.RecipientsMiddleName, тел. @o.RecipientsPhoneNumber</p>
-<p>
-    Создан: @o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-    @if (o.AssignedAt is { } assigned)
-    {
-        <text>; назначен: @assigned.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
-    }
-    @if (o.CompletedAt is { } completed)
-    {
-        <text>; завершён: @completed.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
-    }
-</p>
-
-<h3>Курьер</h3>
-@if (Model.Courier is { } c)
-{
-    <p>@c.LastName @c.FirstName @c.MiddleName, тел. @c.ContactPhone</p>
-}
-else
-{
-    <p>Не назначен.</p>
+    <div class="alert alert-secondary">Заказ завершён, доступен только просмотр.</div>
 }
 
-<h3>Позиции</h3>
-<table border="1" cellpadding="4">
-    <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th><th>Вес всего, кг</th><th>Объём всего, м³</th></tr>
-    @foreach (var i in o.OrderItems)
-    {
-        <tr>
-            <td>@i.Name</td>
-            <td>@i.Quantity</td>
-            <td>@i.UnitWeightKg.ToString("0.###")</td>
-            <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
-            <td>@i.TotalWeight.ToString("0.###")</td>
-            <td>@i.TotalVolume.ToString("0.####")</td>
-        </tr>
-    }
-</table>
-<p>Итого: @o.OrderTotalWeight.ToString("0.###") кг, @o.OrderTotalVolume.ToString("0.####") м³</p>
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Данные заказа</h5>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Заказчик</dt>
+                    <dd class="col-sm-8">@Model.CustomerName</dd>
 
-<h3>Журнал событий</h3>
-<table border="1" cellpadding="4">
-    <tr><th>Время</th><th>Событие</th><th>Статус</th><th>Инициатор</th><th>Канал</th><th>Комментарий</th></tr>
-    @foreach (var e in Model.Events)
-    {
-        <tr>
-            <td>@e.EventDateTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
-            <td>@StatusNames.Of(e.Type)</td>
-            <td>
-                @(e.OrderStatusBeforeEvent is { } before ? StatusNames.Of(before) : "—")
-                →
-                @(e.OrderStatusAfterEvent is { } after ? StatusNames.Of(after) : "—")
-            </td>
-            <td>@(e.UserInitiator?.Login ?? "система")</td>
-            <td>@StatusNames.Of(e.Channel)</td>
-            <td>@e.Comment</td>
-        </tr>
-    }
-</table>
+                    <dt class="col-sm-4">Забрать по адресу</dt>
+                    <dd class="col-sm-8">@o.PickupAddress</dd>
 
-<p><a asp-action="Index">К активным заказам</a></p>
+                    <dt class="col-sm-4">Доставить по адресу</dt>
+                    <dd class="col-sm-8">@o.DeliveryAddress</dd>
+
+                    <dt class="col-sm-4">Получатель</dt>
+                    <dd class="col-sm-8">
+                        @o.RecipientsLastName @o.RecipientsFirstName @o.RecipientsMiddleName,
+                        тел. @o.RecipientsPhoneNumber
+                    </dd>
+
+                    <dt class="col-sm-4">Создан</dt>
+                    <dd class="col-sm-8">@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+
+                    @if (o.AssignedAt is { } assigned)
+                    {
+                        <dt class="col-sm-4">Назначен</dt>
+                        <dd class="col-sm-8">@assigned.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                    }
+                    @if (o.CompletedAt is { } completed)
+                    {
+                        <dt class="col-sm-4">Завершён</dt>
+                        <dd class="col-sm-8">@completed.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Курьер</h5>
+                @if (Model.Courier is { } c)
+                {
+                    <div class="fw-semibold">@c.LastName @c.FirstName @c.MiddleName</div>
+                    <div class="text-muted">тел. @c.ContactPhone</div>
+                }
+                else
+                {
+                    <div class="text-muted">Не назначен.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Позиции</h4>
+<div class="card shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Кол-во</th>
+                    <th>Вес ед., кг</th>
+                    <th>Размеры, см</th>
+                    <th>Вес всего, кг</th>
+                    <th>Объём всего, м³</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in o.OrderItems)
+                {
+                    <tr>
+                        <td>@i.Name</td>
+                        <td>@i.Quantity</td>
+                        <td>@i.UnitWeightKg.ToString("0.###")</td>
+                        <td class="text-nowrap">@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
+                        <td>@i.TotalWeight.ToString("0.###")</td>
+                        <td>@i.TotalVolume.ToString("0.####")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-transparent text-end">
+        Итого: <strong>@o.OrderTotalWeight.ToString("0.###") кг</strong>,
+        <strong>@o.OrderTotalVolume.ToString("0.####") м³</strong>
+    </div>
+</div>
+
+<h4 class="mb-3">Журнал событий</h4>
+<div class="card shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Событие</th>
+                    <th>Статус</th>
+                    <th>Инициатор</th>
+                    <th>Канал</th>
+                    <th>Комментарий</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Events)
+                {
+                    <tr>
+                        <td class="text-nowrap">@e.EventDateTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td>@StatusNames.Of(e.Type)</td>
+                        <td class="text-nowrap">
+                            @(e.OrderStatusBeforeEvent is { } before ? StatusNames.Of(before) : "—")
+                            →
+                            @(e.OrderStatusAfterEvent is { } after ? StatusNames.Of(after) : "—")
+                        </td>
+                        <td>@(e.UserInitiator?.Login ?? "система")</td>
+                        <td>@StatusNames.Of(e.Channel)</td>
+                        <td>@e.Comment</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a class="btn btn-outline-secondary" asp-action="Index">К активным заказам</a>

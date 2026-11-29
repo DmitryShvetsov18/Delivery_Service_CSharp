@@ -4,51 +4,82 @@
     ViewData["Title"] = "История доставок";
 }
 
-<h2>История доставок</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">История доставок</h2>
+    <a class="btn btn-outline-secondary" asp-action="Index">В кабинет</a>
+</div>
 
 @if (Model.Total == 0)
 {
-    <p>Завершённых заказов пока нет.</p>
+    <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">Завершённых заказов пока нет.</div>
+    </div>
 }
 else
 {
-    <p>Всего: @Model.Total</p>
-    <table border="1" cellpadding="4">
-        <tr>
-            <th>Заказ</th>
-            <th>Адрес доставки</th>
-            <th>Статус</th>
-            <th>Назначен</th>
-            <th>Завершён</th>
-            <th>В пути</th>
-        </tr>
-        @foreach (var r in Model.Rows)
-        {
-            <tr>
-                <td>@r.ExternalNumber</td>
-                <td>@r.DeliveryAddress</td>
-                <td>@r.StatusTitle</td>
-                <td>@(r.AssignedAtUtc is { } a ? MoscowTime.Format(a) : "—")</td>
-                <td>@MoscowTime.Format(r.CompletedAtUtc)</td>
-                <td>@r.DurationText</td>
-            </tr>
-        }
-    </table>
+    <p class="text-muted">Всего: @Model.Total</p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Заказ</th>
+                        <th>Адрес доставки</th>
+                        <th>Статус</th>
+                        <th>Назначен</th>
+                        <th>Завершён</th>
+                        <th>В пути</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        var statusCss = r.StatusTitle == "Доставлен"
+                            ? "bg-success-subtle text-success-emphasis"
+                            : "bg-danger-subtle text-danger-emphasis";
+                        <tr>
+                            <td>@r.ExternalNumber</td>
+                            <td>@r.DeliveryAddress</td>
+                            <td><span class="badge rounded-pill @statusCss">@r.StatusTitle</span></td>
+                            <td class="text-nowrap">@(r.AssignedAtUtc is { } a ? MoscowTime.Format(a) : "—")</td>
+                            <td class="text-nowrap">@MoscowTime.Format(r.CompletedAtUtc)</td>
+                            <td class="text-nowrap">@r.DurationText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 
     @if (Model.TotalPages > 1)
     {
-        <p>
-            @if (Model.Page > 1)
-            {
-                <a asp-action="History" asp-route-page="@(Model.Page - 1)">← Новее</a>
-            }
-            Страница @Model.Page из @Model.TotalPages
-            @if (Model.Page < Model.TotalPages)
-            {
-                <a asp-action="History" asp-route-page="@(Model.Page + 1)">Старее →</a>
-            }
-        </p>
+        <nav aria-label="Страницы истории">
+            <ul class="pagination justify-content-center align-items-center">
+                @if (Model.Page > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="History" asp-route-page="@(Model.Page - 1)">← Новее</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">← Новее</span></li>
+                }
+
+                <li class="page-item disabled"><span class="page-link">Страница @Model.Page из @Model.TotalPages</span></li>
+
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="History" asp-route-page="@(Model.Page + 1)">Старее →</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">Старее →</span></li>
+                }
+            </ul>
+        </nav>
     }
 }
-
-<p><a asp-action="Index">В кабинет</a></p>

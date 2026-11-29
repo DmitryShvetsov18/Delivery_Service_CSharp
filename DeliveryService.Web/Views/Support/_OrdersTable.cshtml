@@ -2,36 +2,48 @@
 
 @if (Model.Count == 0)
 {
-    <p>Нет заказов.</p>
+    <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-4">Нет заказов.</div>
+    </div>
 }
 else
 {
-    <table border="1" cellpadding="4">
-        <tr>
-            <th>Код</th>
-            <th>Внешний номер</th>
-            <th>Статус</th>
-            <th>Получатель</th>
-            <th>Телефон</th>
-            <th>Адрес доставки</th>
-            <th>Курьер</th>
-            <th>Создан</th>
-            <th></th>
-        </tr>
-        @foreach (var row in Model)
-        {
-            var o = row.Order;
-            <tr>
-                <td>@o.PublicCode</td>
-                <td>@o.ExternalNumber</td>
-                <td>@StatusNames.Of(o.Status)</td>
-                <td>@o.RecipientsLastName @o.RecipientsFirstName</td>
-                <td>@o.RecipientsPhoneNumber</td>
-                <td>@o.DeliveryAddress</td>
-                <td>@(row.CourierName ?? "—")</td>
-                <td>@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
-                <td><a asp-action="Details" asp-route-id="@o.Id">Открыть</a></td>
-            </tr>
-        }
-    </table>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Код</th>
+                        <th>Внешний номер</th>
+                        <th>Статус</th>
+                        <th>Получатель</th>
+                        <th>Телефон</th>
+                        <th>Адрес доставки</th>
+                        <th>Курьер</th>
+                        <th>Создан</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        var o = row.Order;
+                        <tr>
+                            <td><code>@o.PublicCode</code></td>
+                            <td>@o.ExternalNumber</td>
+                            <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
+                            <td>@o.RecipientsLastName @o.RecipientsFirstName</td>
+                            <td class="text-nowrap">@o.RecipientsPhoneNumber</td>
+                            <td>@o.DeliveryAddress</td>
+                            <td>@(row.CourierName ?? "—")</td>
+                            <td class="text-nowrap">@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@o.Id">Открыть</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }

@@ -3,30 +3,36 @@
     ViewData["Title"] = "Возврат в очередь";
 }
 
-<h2>Возврат заказа @Model.ExternalNumber в очередь</h2>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4">Возврат заказа @Model.ExternalNumber в очередь</h2>
 
-<p>
-    Курьер <strong>@(Model.CourierName ?? "—")</strong> будет освобождён и не получит этот заказ повторно.
-    Заказ встанет в очередь первым и уйдёт другому подходящему курьеру. Если подходящих курьеров,
-    кроме прежнего, нет, он будет ждать в очереди (выход: отмена заказа).
-</p>
+            <div class="alert alert-info">
+                Курьер <strong>@(Model.CourierName ?? "—")</strong> будет освобождён и не получит этот заказ повторно.
+                Заказ встанет в очередь первым и уйдёт другому подходящему курьеру. Если подходящих курьеров,
+                кроме прежнего, нет, он будет ждать в очереди (выход: отмена заказа).
+            </div>
 
-<form asp-action="ReturnToQueue" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+            <form asp-action="ReturnToQueue" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
 
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Version" />
-    <input type="hidden" asp-for="ExternalNumber" />
-    <input type="hidden" asp-for="CourierName" />
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Version" />
+                <input type="hidden" asp-for="ExternalNumber" />
+                <input type="hidden" asp-for="CourierName" />
 
-    <div>
-        <label asp-for="Reason">Причина возврата</label><br />
-        <textarea asp-for="Reason" rows="4" cols="60"></textarea>
-        <span asp-validation-for="Reason" style="color:red"></span>
+                <div class="mb-4">
+                    <label asp-for="Reason" class="form-label fw-semibold">Причина возврата</label>
+                    <textarea asp-for="Reason" rows="4" class="form-control"></textarea>
+                    <span asp-validation-for="Reason"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Назад</a>
+                    <button type="submit" class="btn btn-primary">Вернуть в очередь</button>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <p>
-        <button type="submit">Вернуть в очередь</button>
-        <a asp-action="Details" asp-route-id="@Model.Id">Назад</a>
-    </p>
-</form>
+</div>

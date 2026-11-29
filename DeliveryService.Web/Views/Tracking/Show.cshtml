@@ -2,34 +2,69 @@
 @model TrackingView
 @{
     ViewData["Title"] = "Отслеживание заказа";
+
+    var statusCss = Model.StatusTitle.StartsWith("Отмен")
+        ? "bg-danger-subtle text-danger-emphasis"
+        : Model.StatusTitle.StartsWith("Доставлен")
+            ? "bg-success-subtle text-success-emphasis"
+            : "bg-info-subtle text-info-emphasis";
 }
 
-<h2>Отслеживание заказа</h2>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="text-center mb-4">Отслеживание заказа</h2>
 
-<p>Статус: <strong>@Model.StatusTitle</strong></p>
-@if (Model.CompletedAtUtc is { } completed)
-{
-    <p>Завершён: @MoscowTime.Format(completed)</p>
-}
-<p>Заказчик: @Model.CustomerName, тел. @Model.CustomerPhone</p>
+        <div class="card shadow mb-4">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Статус</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge rounded-pill fs-6 @statusCss">@Model.StatusTitle</span>
+                    </dd>
 
-<h3>Хронология</h3>
-@if (Model.Events.Count == 0)
-{
-    <p>Событий пока нет.</p>
-}
-else
-{
-    <table border="1" cellpadding="4">
-        <tr><th>Время</th><th>Событие</th></tr>
-        @foreach (var e in Model.Events)
+                    @if (Model.CompletedAtUtc is { } completed)
+                    {
+                        <dt class="col-sm-4">Завершён</dt>
+                        <dd class="col-sm-8">@MoscowTime.Format(completed)</dd>
+                    }
+
+                    <dt class="col-sm-4">Заказчик</dt>
+                    <dd class="col-sm-8 mb-0">@Model.CustomerName, тел. @Model.CustomerPhone</dd>
+                </dl>
+            </div>
+        </div>
+
+        <h4 class="mb-3">Хронология</h4>
+        @if (Model.Events.Count == 0)
         {
-            <tr>
-                <td>@MoscowTime.Format(e.TimeUtc)</td>
-                <td>@e.Title</td>
-            </tr>
+            <div class="card shadow-sm">
+                <div class="card-body text-center text-muted py-4">Событий пока нет.</div>
+            </div>
         }
-    </table>
-}
+        else
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Время</th><th>Событие</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Events)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@MoscowTime.Format(e.TimeUtc)</td>
+                                    <td>@e.Title</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
 
-<p><a href="/track">Найти другой заказ</a></p>
+        <div class="text-center">
+            <a class="btn btn-outline-primary" href="/track">Найти другой заказ</a>
+        </div>
+    </div>
+</div>

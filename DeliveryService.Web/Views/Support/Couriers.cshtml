@@ -3,62 +3,70 @@
     ViewData["Title"] = "Курьеры на смене";
 }
 
-<h2>Курьеры на смене</h2>
-
-@if (TempData["Message"] is string msg)
-{
-    <p style="color:green">@msg</p>
-}
-@if (TempData["Error"] is string err)
-{
-    <p style="color:red">@err</p>
-}
+<h2 class="mb-4">Курьеры на смене</h2>
 
 @if (Model.Rows.Count == 0)
 {
-    <p>Сейчас никто не на смене.</p>
+    <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">Сейчас никто не на смене.</div>
+    </div>
 }
 else
 {
-    <table border="1" cellpadding="4">
-        <tr>
-            <th>Курьер</th>
-            <th>Телефон</th>
-            <th>Состояние</th>
-            <th>Текущий заказ</th>
-            <th>Доставок сегодня</th>
-            <th></th>
-        </tr>
-        @foreach (var row in Model.Rows)
-        {
-            var c = row.Courier;
-            <tr>
-                <td>@c.LastName @c.FirstName</td>
-                <td>@c.ContactPhone</td>
-                <td>@StatusNames.Of(c.Status)</td>
-                @if (c.EndShiftAfterOrder)
-                {
-                    <small>(уйдёт со смены после заказа)</small>
-                }
-                <td>
-                    @if (row.CurrentOrder is { } o)
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Курьер</th>
+                        <th>Телефон</th>
+                        <th>Состояние</th>
+                        <th>Текущий заказ</th>
+                        <th>Доставок сегодня</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
                     {
-                        <a asp-action="Details" asp-route-id="@o.Id">@o.ExternalNumber</a>
+                        var c = row.Courier;
+                        var statusCss = c.Status switch
+                        {
+                            DeliveryService.Domain.Models.Statuses.CourierStatus.Free => "bg-success-subtle text-success-emphasis",
+                            DeliveryService.Domain.Models.Statuses.CourierStatus.Busy => "bg-warning-subtle text-warning-emphasis",
+                            _ => "bg-secondary-subtle text-secondary-emphasis"
+                        };
+                        <tr>
+                            <td>@c.LastName @c.FirstName</td>
+                            <td class="text-nowrap">@c.ContactPhone</td>
+                            <td>
+                                <span class="badge rounded-pill @statusCss">@StatusNames.Of(c.Status)</span>
+                                @if (c.EndShiftAfterOrder)
+                                {
+                                    <div class="small text-muted mt-1">уйдёт со смены после заказа</div>
+                                }
+                            </td>
+                            <td>
+                                @if (row.CurrentOrder is { } o)
+                                {
+                                    <a asp-action="Details" asp-route-id="@o.Id">@o.ExternalNumber</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>@row.DeliveriesToday</td>
+                            <td class="text-end">
+                                <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" class="m-0"
+                                      onsubmit="return confirm('Завершить смену курьера? Заказ в доставке вернётся в очередь.');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Завершить смену</button>
+                                </form>
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <text>—</text>
-                    }
-                </td>
-                <th>Доставок сегодня: </th>
-                <td>@row.DeliveriesToday</td>
-                <td>
-                    <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" style="display:inline"
-                          onsubmit="return confirm('Завершить смену курьера? Заказ в доставке вернётся в очередь.');">
-                        <button type="submit">Завершить смену</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </table>
+                </tbody>
+            </table>
+        </div>
+    </div>
 }

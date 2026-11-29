@@ -1,68 +1,77 @@
 ﻿@using DeliveryService.Services
-@model IReadOnlyList<DeliveryService.Web.Models.UserRow>
 @using System.Security.Claims
-@{
-    var me = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-}
+@model IReadOnlyList<DeliveryService.Web.Models.UserRow>
 @{
     ViewData["Title"] = "Учётные записи";
+    var me = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
 
-<h2>Учётные записи</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Учётные записи</h2>
+    <a class="btn btn-primary" asp-action="Create">Создать учётную запись</a>
+</div>
 
-@if (TempData["Message"] is string msg)
-{
-    <p style="color:green">@msg</p>
-}
-@if (TempData["Error"] is string err)
-{
-    <p style="color:red">@err</p>
-}
-
-<p><a asp-action="Create">Создать учётную запись</a></p>
-
-<table border="1" cellpadding="4">
-    <tr>
-        <th>Логин</th>
-        <th>Роль</th>
-        <th>Имя / название</th>
-        <th>Телефон</th>
-        <th>Активна</th>
-        <th>Создана</th>
-        <th>Действия</th>
-    </tr>
-    @foreach (var u in Model)
-    {
-        <tr>
-            <td>@u.Login</td>
-            <td>@u.RoleTitle</td>
-            <td>@u.Title</td>
-            <td>@(u.Phone ?? "—")</td>
-            <td>@(u.IsActive ? "да" : "нет")</td>
-            <td>@MoscowTime.Format(u.CreatedAtUtc)</td>
-            <td>
-                @if (u.Id == me)
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Логин</th>
+                    <th>Роль</th>
+                    <th>Имя / название</th>
+                    <th>Телефон</th>
+                    <th>Статус</th>
+                    <th>Создана</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
                 {
-                    <small>это вы</small>
+                    <tr>
+                        <td class="fw-semibold">@u.Login</td>
+                        <td>@u.RoleTitle</td>
+                        <td>@u.Title</td>
+                        <td class="text-nowrap">@(u.Phone ?? "—")</td>
+                        <td>
+                            @if (u.IsActive)
+                            {
+                                <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Активна</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Заблокирована</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@MoscowTime.Format(u.CreatedAtUtc)</td>
+                        <td>
+                            <div class="d-flex flex-wrap justify-content-end gap-2">
+                                @if (u.Id == me)
+                                {
+                                    <span class="badge text-bg-light border align-self-center">это вы</span>
+                                }
+                                else if (u.IsActive)
+                                {
+                                    <form asp-action="Block" asp-route-id="@u.Id" method="post" class="m-0"
+                                          onsubmit="return confirm('Заблокировать «@u.Login»? Он будет сразу выведен из системы.');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Заблокировать</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Unblock" asp-route-id="@u.Id" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Разблокировать</button>
+                                    </form>
+                                }
+                                <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" class="m-0"
+                                      onsubmit="return confirm('Сбросить пароль «@u.Login»? Старый пароль перестанет работать.');">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Сбросить пароль</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
                 }
-                else if (u.IsActive)
-                {
-                    <form asp-action="Block" asp-route-id="@u.Id" method="post" style="display:inline"
-                          onsubmit="return confirm('Заблокировать «@u.Login»? Он будет сразу выведен из системы.');">
-                        <button type="submit">Заблокировать</button>
-                    </form>
-                }
-                else
-                {
-                    <form asp-action="Unblock" asp-route-id="@u.Id" method="post" style="display:inline">
-                        <button type="submit">Разблокировать</button>
-                    </form>
-                }
-                <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" style="display:inline"
-                      onsubmit="return confirm('Сбросить пароль «@u.Login»? Старый пароль перестанет работать.');">
-                    <button type="submit">Сбросить пароль</button>
-                </form>
-            </td>
-        </tr>
-    }
-</table>
+            </tbody>
+        </table>
+    </div>
+</div>

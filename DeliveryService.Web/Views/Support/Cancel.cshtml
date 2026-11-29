@@ -3,32 +3,38 @@
     ViewData["Title"] = "Отмена заказа";
 }
 
-<h2>Отмена заказа @Model.ExternalNumber</h2>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4">Отмена заказа @Model.ExternalNumber</h2>
 
-@if (Model.InDelivery)
-{
-    <p>
-        <strong>Заказ уже у курьера.</strong> После отмены курьер станет «Свободен»
-        и сможет взять заказ из очереди.
-    </p>
-}
+            @if (Model.InDelivery)
+            {
+                <div class="alert alert-warning">
+                    <strong>Заказ уже у курьера.</strong> После отмены курьер станет «Свободен»
+                    и сможет взять заказ из очереди.
+                </div>
+            }
 
-<form asp-action="Cancel" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+            <form asp-action="Cancel" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
 
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Version" />
-    <input type="hidden" asp-for="ExternalNumber" />
-    <input type="hidden" asp-for="InDelivery" />
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Version" />
+                <input type="hidden" asp-for="ExternalNumber" />
+                <input type="hidden" asp-for="InDelivery" />
 
-    <div>
-        <label asp-for="Reason">Причина отмены</label><br />
-        <textarea asp-for="Reason" rows="4" cols="60"></textarea>
-        <span asp-validation-for="Reason" style="color:red"></span>
+                <div class="mb-4">
+                    <label asp-for="Reason" class="form-label fw-semibold">Причина отмены</label>
+                    <textarea asp-for="Reason" rows="4" class="form-control"></textarea>
+                    <span asp-validation-for="Reason"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Назад</a>
+                    <button type="submit" class="btn btn-danger">Отменить заказ</button>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <p>
-        <button type="submit">Отменить заказ</button>
-        <a asp-action="Details" asp-route-id="@Model.Id">Назад</a>
-    </p>
-</form>
+</div>

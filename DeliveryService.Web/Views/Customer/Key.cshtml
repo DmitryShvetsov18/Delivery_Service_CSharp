@@ -3,11 +3,38 @@
     ViewData["Title"] = "API-ключ";
 }
 
-<h2>Ваш API-ключ</h2>
-<p><code style="font-size:1.2em">@Model</code></p>
-<p style="color:red">
-    Сохраните ключ сейчас. Повторно он показан не будет: в системе хранится только его хеш.
-    Если ключ потеряется, перевыпустите его (старый перестанет работать).
-</p>
-<p>Передавайте его в заголовке <code>X-Api-Key</code>.</p>
-<p><a asp-action="Index">К заказам</a></p>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4">Ваш API-ключ</h2>
+
+            <div class="input-group mb-3">
+                <input id="apiKey" type="text" class="form-control font-monospace" value="@Model" readonly />
+                <button id="copyKey" type="button" class="btn btn-outline-primary">Копировать</button>
+            </div>
+
+            <div class="alert alert-warning">
+                Сохраните ключ сейчас. Повторно он показан не будет: в системе хранится только его хеш.
+                Если ключ потеряется, перевыпустите его (старый перестанет работать).
+            </div>
+
+            <p class="mb-4">Передавайте его в заголовке <code>X-Api-Key</code>.</p>
+
+            <div class="text-center">
+                <a class="btn btn-primary" asp-action="Index">К заказам</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('copyKey').addEventListener('click', function () {
+            var input = document.getElementById('apiKey');
+            input.select();
+            navigator.clipboard.writeText(input.value)
+                .then(function () { showToast('success', 'Ключ скопирован'); })
+                .catch(function () { showToast('error', 'Не удалось скопировать, выделите ключ и нажмите Ctrl+C'); });
+        });
+    </script>
+}
