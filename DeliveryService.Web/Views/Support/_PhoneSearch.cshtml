@@ -1,9 +1,9 @@
 ﻿@model string
 
-<form asp-controller="Support" asp-action="Search" method="get">
-    <label>
-        Телефон получателя (от 4 цифр):
-        <input type="text" name="phone" value="@Model" />
-    </label>
-    <button type="submit">Найти</button>
+<form asp-controller="Support" asp-action="Search" method="get" class="m-0">
+    <label for="phone" class="form-label fw-semibold">Телефон получателя (от 4 цифр)</label>
+    <div class="input-group">
+        <input type="text" id="phone" name="phone" value="@Model" class="form-control" autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </div>
 </form>

@@ -3,16 +3,30 @@
     ViewData["Title"] = "Кабинет поддержки";
 }
 
-<h2>Кабинет поддержки</h2>
-<p>
-    Вы вошли как <strong>@User.Identity!.Name</strong>
-    (@(User.IsInRole(AppRoles.Admin) ? "администратор" : "сотрудник поддержки")).
-</p>
+<div class="mb-4">
+    <h2 class="mb-1">Кабинет поддержки</h2>
+    <div class="text-muted">
+        Вы вошли как <strong>@User.Identity!.Name</strong>
+        (@(User.IsInRole(AppRoles.Admin) ? "администратор" : "сотрудник поддержки"))
+    </div>
+</div>
 
-<partial name="_PhoneSearch" model="string.Empty" />
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <partial name="_PhoneSearch" model="string.Empty" />
+    </div>
+</div>
 
-<h3>Очередь («Оформлен»): @Model.Queue.Count</h3>
-<partial name="_OrdersTable" model="Model.Queue" />
+<h4 class="mb-3">
+    Очередь («Оформлен»)
+    <span class="badge text-bg-secondary align-middle">@Model.Queue.Count</span>
+</h4>
+<div class="mb-4">
+    <partial name="_OrdersTable" model="Model.Queue" />
+</div>
 
-<h3>В доставке: @Model.InDelivery.Count</h3>
+<h4 class="mb-3">
+    В доставке
+    <span class="badge text-bg-secondary align-middle">@Model.InDelivery.Count</span>
+</h4>
 <partial name="_OrdersTable" model="Model.InDelivery" />

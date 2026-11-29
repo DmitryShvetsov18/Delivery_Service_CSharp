@@ -3,60 +3,106 @@
     ViewData["Title"] = "Новая учётная запись";
 }
 
-<h2>Новая учётная запись</h2>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-1">Новая учётная запись</h2>
+            <p class="text-center text-muted mb-4">
+                Пароль будет сгенерирован автоматически и показан один раз после создания.
+            </p>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="All" style="color:red"></div>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All"></div>
 
-    <p>
-        <label asp-for="Role"></label>
-        <select asp-for="Role">
-            <option value="Customer">Заказчик</option>
-            <option value="Courier">Курьер</option>
-            <option value="Support">Сотрудник поддержки</option>
-            <option value="Admin">Администратор</option>
-        </select>
-    </p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Role" class="form-label fw-semibold"></label>
+                        <select asp-for="Role" class="form-select">
+                            <option value="Customer">Заказчик</option>
+                            <option value="Courier">Курьер</option>
+                            <option value="Support">Сотрудник поддержки</option>
+                            <option value="Admin">Администратор</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Login" class="form-label fw-semibold"></label>
+                        <input asp-for="Login" class="form-control" autocomplete="off" />
+                    </div>
+                </div>
 
-    <p><label asp-for="Login"></label> <input asp-for="Login" autocomplete="off" /></p>
-    <p><small>Пароль будет сгенерирован автоматически и показан один раз после создания.</small></p>
+                <div class="row g-3 mb-3" data-roles="Customer">
+                    <div class="col-md-6">
+                        <label asp-for="CompanyName" class="form-label fw-semibold"></label>
+                        <input asp-for="CompanyName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PickupAddress" class="form-label fw-semibold"></label>
+                        <input asp-for="PickupAddress" class="form-control" />
+                    </div>
+                </div>
 
-    <div data-roles="Customer">
-        <p><label asp-for="CompanyName"></label> <input asp-for="CompanyName" /></p>
-        <p><label asp-for="PickupAddress"></label> <input asp-for="PickupAddress" size="50" /></p>
+                <div class="row g-3 mb-3" data-roles="Courier Support Admin">
+                    <div class="col-md-4">
+                        <label asp-for="LastName" class="form-label fw-semibold"></label>
+                        <input asp-for="LastName" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                        <input asp-for="FirstName" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="MiddleName" class="form-label fw-semibold"></label>
+                        <input asp-for="MiddleName" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3" data-roles="Customer Courier">
+                    <div class="col-md-6">
+                        <label asp-for="ContactPhone" class="form-label fw-semibold"></label>
+                        <input asp-for="ContactPhone" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3" data-roles="Courier">
+                    <div class="col-md-3 col-6">
+                        <label asp-for="LengthCm" class="form-label fw-semibold"></label>
+                        <input asp-for="LengthCm" class="form-control" />
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label asp-for="WidthCm" class="form-label fw-semibold"></label>
+                        <input asp-for="WidthCm" class="form-control" />
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label asp-for="HeightCm" class="form-label fw-semibold"></label>
+                        <input asp-for="HeightCm" class="form-control" />
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label asp-for="CapacityKg" class="form-label fw-semibold"></label>
+                        <input asp-for="CapacityKg" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
 
-    <div data-roles="Courier Support Admin">
-        <p><label asp-for="LastName"></label> <input asp-for="LastName" /></p>
-        <p><label asp-for="FirstName"></label> <input asp-for="FirstName" /></p>
-        <p><label asp-for="MiddleName"></label> <input asp-for="MiddleName" /></p>
-    </div>
-
-    <div data-roles="Customer Courier">
-        <p><label asp-for="ContactPhone"></label> <input asp-for="ContactPhone" /></p>
-    </div>
-
-    <div data-roles="Courier">
-        <p><label asp-for="LengthCm"></label> <input asp-for="LengthCm" /></p>
-        <p><label asp-for="WidthCm"></label> <input asp-for="WidthCm" /></p>
-        <p><label asp-for="HeightCm"></label> <input asp-for="HeightCm" /></p>
-        <p><label asp-for="CapacityKg"></label> <input asp-for="CapacityKg" /></p>
-    </div>
-
-    <button type="submit">Создать</button>
-    <a asp-action="Index">Отмена</a>
-</form>
-
-<script>
-    (function () {
-        var select = document.getElementById('Role');
-        function sync() {
-            document.querySelectorAll('[data-roles]').forEach(function (el) {
-                var roles = el.getAttribute('data-roles').split(' ');
-                el.style.display = roles.indexOf(select.value) >= 0 ? '' : 'none';
-            });
-        }
-        select.addEventListener('change', sync);
-        sync();
-    })();
-</script>
+@section Scripts {
+    <script>
+        (function () {
+            var select = document.getElementById('Role');
+            function sync() {
+                document.querySelectorAll('[data-roles]').forEach(function (el) {
+                    var roles = el.getAttribute('data-roles').split(' ');
+                    el.classList.toggle('d-none', roles.indexOf(select.value) < 0);
+                });
+            }
+            select.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

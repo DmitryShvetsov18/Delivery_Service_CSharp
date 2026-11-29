@@ -3,86 +3,105 @@
     ViewData["Title"] = "Новый заказ";
 }
 
-<h2>Новый заказ</h2>
+<div class="form-page">
+    <div class="card form-card form-card--xl shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4">Новый заказ</h2>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
 
-    <h3>Заказ</h3>
-    <div>
-        <label asp-for="ExternalNumber">Внешний номер (из вашей системы)</label><br />
-        <input asp-for="ExternalNumber" />
-        <span asp-validation-for="ExternalNumber" style="color:red"></span>
-    </div>
-    <div>
-        <label asp-for="DeliveryAddress">Адрес доставки</label><br />
-        <input asp-for="DeliveryAddress" size="60" />
-        <span asp-validation-for="DeliveryAddress" style="color:red"></span>
-    </div>
+                <h5 class="mb-3">Заказ</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="ExternalNumber" class="form-label fw-semibold">Внешний номер (из вашей системы)</label>
+                        <input asp-for="ExternalNumber" class="form-control" />
+                        <span asp-validation-for="ExternalNumber"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="DeliveryAddress" class="form-label fw-semibold">Адрес доставки</label>
+                        <input asp-for="DeliveryAddress" class="form-control" />
+                        <span asp-validation-for="DeliveryAddress"></span>
+                    </div>
+                </div>
 
-    <h3>Получатель</h3>
-    <div>
-        <label asp-for="RecipientLastName">Фамилия</label><br />
-        <input asp-for="RecipientLastName" />
-        <span asp-validation-for="RecipientLastName" style="color:red"></span>
-    </div>
-    <div>
-        <label asp-for="RecipientFirstName">Имя</label><br />
-        <input asp-for="RecipientFirstName" />
-        <span asp-validation-for="RecipientFirstName" style="color:red"></span>
-    </div>
-    <div>
-        <label asp-for="RecipientMiddleName">Отчество</label><br />
-        <input asp-for="RecipientMiddleName" />
-    </div>
-    <div>
-        <label asp-for="RecipientPhone">Телефон</label><br />
-        <input asp-for="RecipientPhone" type="tel" oninput="this.value = this.value.replace(/[^0-9+\-()\s]/g, '')" />
-        <span asp-validation-for="RecipientPhone" style="color:red"></span>
-    </div>
+                <h5 class="mb-3">Получатель</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="RecipientLastName" class="form-label fw-semibold">Фамилия</label>
+                        <input asp-for="RecipientLastName" class="form-control" />
+                        <span asp-validation-for="RecipientLastName"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RecipientFirstName" class="form-label fw-semibold">Имя</label>
+                        <input asp-for="RecipientFirstName" class="form-control" />
+                        <span asp-validation-for="RecipientFirstName"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RecipientMiddleName" class="form-label fw-semibold">Отчество</label>
+                        <input asp-for="RecipientMiddleName" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RecipientPhone" class="form-label fw-semibold">Телефон</label>
+                        <input asp-for="RecipientPhone" type="tel" class="form-control"
+                               oninput="this.value = this.value.replace(/[^0-9+\-()\s]/g, '')" />
+                        <span asp-validation-for="RecipientPhone"></span>
+                    </div>
+                </div>
 
-    <h3>Позиции (пустые строки игнорируются)</h3>
-    <table cellpadding="4">
-        <tr>
-            <th>Название</th>
-            <th>Кол-во</th>
-            <th>Вес ед., кг</th>
-            <th>Длина, см</th>
-            <th>Ширина, см</th>
-            <th>Высота, см</th>
-        </tr>
-        @for (int i = 0; i < Model.Items.Count; i++)
-        {
-            <tr>
-                <td>
-                    <input asp-for="Items[i].Name" />
-                    <span asp-validation-for="Items[i].Name" style="color:red"></span>
-                </td>
-                <td>
-                    <input asp-for="Items[i].Quantity" type="number" min="1" style="width:70px" />
-                    <span asp-validation-for="Items[i].Quantity" style="color:red"></span>
-                </td>
-                <td>
-                    <input asp-for="Items[i].WeightKg" type="number" step="any" style="width:90px" />
-                    <span asp-validation-for="Items[i].WeightKg" style="color:red"></span>
-                </td>
-                <td>
-                    <input asp-for="Items[i].LengthCm" type="number" step="any" style="width:90px" />
-                    <span asp-validation-for="Items[i].LengthCm" style="color:red"></span>
-                </td>
-                <td>
-                    <input asp-for="Items[i].WidthCm" type="number" step="any" style="width:90px" />
-                    <span asp-validation-for="Items[i].WidthCm" style="color:red"></span>
-                </td>
-                <td>
-                    <input asp-for="Items[i].HeightCm" type="number" step="any" style="width:90px" />
-                    <span asp-validation-for="Items[i].HeightCm" style="color:red"></span>
-                </td>
-            </tr>
-        }
-    </table>
+                <h5 class="mb-1">Позиции</h5>
+                <p class="text-muted small mb-3">Пустые строки игнорируются.</p>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle mb-0" style="min-width: 720px;">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th style="width: 11%">Кол-во</th>
+                                <th style="width: 12%">Вес ед., кг</th>
+                                <th style="width: 12%">Длина, см</th>
+                                <th style="width: 12%">Ширина, см</th>
+                                <th style="width: 12%">Высота, см</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input asp-for="Items[i].Name" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].Name"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[i].Quantity" type="number" min="1" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].Quantity"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[i].WeightKg" type="number" step="any" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].WeightKg"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[i].LengthCm" type="number" step="any" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].LengthCm"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[i].WidthCm" type="number" step="any" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].WidthCm"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="Items[i].HeightCm" type="number" step="any" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Items[i].HeightCm"></span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
 
-    <br />
-    <button type="submit">Создать заказ</button>
-    <a asp-action="Index">Отмена</a>
-</form>
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Создать заказ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

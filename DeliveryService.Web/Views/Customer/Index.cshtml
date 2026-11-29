@@ -1,76 +1,89 @@
 ﻿@model List<DeliveryService.Domain.Models.Order>
 @{
     ViewData["Title"] = "Мои заказы";
-}
 
-<h2>Мои заказы</h2>
-
-@if (TempData["Message"] is string msg)
-{
-    <p style="color:green">@msg</p>
-}
-
-<h3>API-доступ</h3>
-<form asp-action="IssueKey" method="post"
-      onsubmit="return @(ViewBag.KeyIssued == true ? "confirm('Старый ключ перестанет работать. Перевыпустить?')" : "true");">
-    <button type="submit">@(ViewBag.KeyIssued == true ? "Перевыпустить ключ" : "Выпустить ключ")</button>
-    @if (ViewBag.KeyIssued == true)
+    (string Title, string Css) Status(string status) => status switch
     {
-        <span>Ключ выпущен</span>
-    }
-</form>
-<hr />
+        "Created" => ("Оформлен", "bg-warning-subtle text-warning-emphasis"),
+        "InDelivery" => ("В доставке", "bg-info-subtle text-info-emphasis"),
+        "Delivered" => ("Доставлен", "bg-success-subtle text-success-emphasis"),
+        "Cancelled" => ("Отменён", "bg-danger-subtle text-danger-emphasis"),
+        _ => (status, "bg-secondary-subtle text-secondary-emphasis")
+    };
+}
 
-<p><a asp-action="Create">Создать заказ</a></p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Мои заказы</h2>
+    <a class="btn btn-primary" asp-action="Create">Создать заказ</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="mb-1">API-доступ</h5>
+            <span class="text-muted">
+                @(ViewBag.KeyIssued == true ? "Ключ выпущен" : "Ключ ещё не выпускался")
+            </span>
+        </div>
+        <form asp-action="IssueKey" method="post" class="m-0"
+              onsubmit="return @(ViewBag.KeyIssued == true ? "confirm('Старый ключ перестанет работать. Перевыпустить?')" : "true");">
+            <button type="submit" class="btn btn-outline-primary">
+                @(ViewBag.KeyIssued == true ? "Перевыпустить ключ" : "Выпустить ключ")
+            </button>
+        </form>
+    </div>
+</div>
 
 @if (Model.Count == 0)
 {
-    <p>Заказов пока нет.</p>
+    <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">Заказов пока нет.</div>
+    </div>
 }
 else
 {
-    <table border="1" cellpadding="4">
-        <tr>
-            <th>Внешний номер</th>
-            <th>Код</th>
-            <th>Статус</th>
-            <th>Получатель</th>
-            <th>Адрес доставки</th>
-            <th>Вес, кг</th>
-            <th>Объём, м³</th>
-            <th>Создан</th>
-            <th>Отменить</th>
-        </tr>
-        @foreach (var o in Model)
-        {
-            <tr>
-                <td>@o.ExternalNumber</td>
-                <td>@o.PublicCode</td>
-                <td>
-                    @(o.Status.ToString() switch
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Внешний номер</th>
+                        <th>Код</th>
+                        <th>Статус</th>
+                        <th>Получатель</th>
+                        <th>Адрес доставки</th>
+                        <th>Вес, кг</th>
+                        <th>Объём, м³</th>
+                        <th>Создан</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
                     {
-                        "Created" => "Оформлен",
-                        "InDelivery" => "В доставке",
-                        "Delivered" => "Доставлен",
-                        "Cancelled" => "Отменён",
-                        _ => o.Status.ToString()
-                    })
-                </td>
-                <td>@o.RecipientsLastName @o.RecipientsFirstName</td>
-                <td>@o.DeliveryAddress</td>
-                <td>@o.OrderTotalWeight.ToString("0.##")</td>
-                <td>@o.OrderTotalVolume.ToString("0.####")</td>
-                <td>@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
-                <td>
-                    @if (o.Status == DeliveryService.Domain.Models.Statuses.OrderStatus.Created)
-                    {
-                        <form asp-action="Cancel" asp-route-id="@o.Id" method="post"
-                              onsubmit="return confirm('Отменить заказ @o.ExternalNumber?');">
-                            <button type="submit">Отменить</button>
-                        </form>
+                        var st = Status(o.Status.ToString());
+                        <tr>
+                            <td>@o.ExternalNumber</td>
+                            <td><code>@o.PublicCode</code></td>
+                            <td><span class="badge rounded-pill @st.Css">@st.Title</span></td>
+                            <td>@o.RecipientsLastName @o.RecipientsFirstName</td>
+                            <td>@o.DeliveryAddress</td>
+                            <td>@o.OrderTotalWeight.ToString("0.##")</td>
+                            <td>@o.OrderTotalVolume.ToString("0.####")</td>
+                            <td class="text-nowrap">@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-end">
+                                @if (o.Status == DeliveryService.Domain.Models.Statuses.OrderStatus.Created)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@o.Id" method="post" class="m-0"
+                                          onsubmit="return confirm('Отменить заказ @o.ExternalNumber?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Отменить</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
                     }
-                </td>
-            </tr>
-        }
-    </table>
+                </tbody>
+            </table>
+        </div>
+    </div>
 }

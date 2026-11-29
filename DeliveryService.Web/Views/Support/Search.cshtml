@@ -3,18 +3,23 @@
     ViewData["Title"] = "Поиск по телефону";
 }
 
-<h2>Поиск заказа по телефону получателя</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Поиск заказа по телефону получателя</h2>
+    <a class="btn btn-outline-secondary" asp-action="Index">К активным заказам</a>
+</div>
 
-<partial name="_PhoneSearch" model="Model.Phone" />
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <partial name="_PhoneSearch" model="Model.Phone" />
+    </div>
+</div>
 
 @if (Model.Message is string msg)
 {
-    <p>@msg</p>
+    <div class="alert alert-info">@msg</div>
 }
 
 @if (Model.Rows.Count > 0)
 {
     <partial name="_OrdersTable" model="Model.Rows" />
 }
-
-<p><a asp-action="Index">К активным заказам</a></p>

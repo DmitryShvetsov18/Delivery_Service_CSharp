@@ -1,0 +1,13 @@
+﻿@using DeliveryService.Domain.Models.Statuses
+@model OrderStatus
+@{
+    var css = Model switch
+    {
+        OrderStatus.Created => "bg-warning-subtle text-warning-emphasis",
+        OrderStatus.InDelivery => "bg-info-subtle text-info-emphasis",
+        OrderStatus.Delivered => "bg-success-subtle text-success-emphasis",
+        OrderStatus.Cancelled => "bg-danger-subtle text-danger-emphasis",
+        _ => "bg-secondary-subtle text-secondary-emphasis"
+    };
+}
+<span class="badge rounded-pill @css">@StatusNames.Of(Model)</span>

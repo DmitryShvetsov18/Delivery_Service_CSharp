@@ -3,43 +3,52 @@
     ViewData["Title"] = "Правка данных доставки";
 }
 
-<h2>Правка данных доставки</h2>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4">Правка данных доставки</h2>
 
-<form asp-action="Edit" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
 
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Version" />
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Version" />
 
-    <div>
-        <label asp-for="DeliveryAddress">Адрес доставки</label><br />
-        <input asp-for="DeliveryAddress" size="60" />
-        <span asp-validation-for="DeliveryAddress" style="color:red"></span>
-    </div>
+                <div class="mb-4">
+                    <label asp-for="DeliveryAddress" class="form-label fw-semibold">Адрес доставки</label>
+                    <input asp-for="DeliveryAddress" class="form-control" />
+                    <span asp-validation-for="DeliveryAddress"></span>
+                </div>
 
-    <h3>Получатель</h3>
-    <div>
-        <label asp-for="RecipientLastName">Фамилия</label><br />
-        <input asp-for="RecipientLastName" />
-        <span asp-validation-for="RecipientLastName" style="color:red"></span>
-    </div>
-    <div>
-        <label asp-for="RecipientFirstName">Имя</label><br />
-        <input asp-for="RecipientFirstName" />
-        <span asp-validation-for="RecipientFirstName" style="color:red"></span>
-    </div>
-    <div>
-        <label asp-for="RecipientMiddleName">Отчество</label><br />
-        <input asp-for="RecipientMiddleName" />
-    </div>
-    <div>
-        <label asp-for="RecipientPhone">Телефон</label><br />
-        <input asp-for="RecipientPhone" type="tel" oninput="this.value = this.value.replace(/[^0-9+\-()\s]/g, '')" />
-        <span asp-validation-for="RecipientPhone" style="color:red"></span>
-    </div>
+                <h5 class="mb-3">Получатель</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="RecipientLastName" class="form-label fw-semibold">Фамилия</label>
+                        <input asp-for="RecipientLastName" class="form-control" />
+                        <span asp-validation-for="RecipientLastName"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RecipientFirstName" class="form-label fw-semibold">Имя</label>
+                        <input asp-for="RecipientFirstName" class="form-control" />
+                        <span asp-validation-for="RecipientFirstName"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RecipientMiddleName" class="form-label fw-semibold">Отчество</label>
+                        <input asp-for="RecipientMiddleName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RecipientPhone" class="form-label fw-semibold">Телефон</label>
+                        <input asp-for="RecipientPhone" type="tel" class="form-control"
+                               oninput="this.value = this.value.replace(/[^0-9+\-()\s]/g, '')" />
+                        <span asp-validation-for="RecipientPhone"></span>
+                    </div>
+                </div>
 
-    <p>
-        <button type="submit">Сохранить</button>
-        <a asp-action="Details" asp-route-id="@Model.Id">Отмена</a>
-    </p>
-</form>
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

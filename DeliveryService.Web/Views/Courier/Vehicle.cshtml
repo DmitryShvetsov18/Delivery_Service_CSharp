@@ -3,31 +3,43 @@
     ViewData["Title"] = "Параметры ТС";
 }
 
-<h2>Параметры ТС</h2>
-<p>Менять параметры можно, пока у вас нет заказа в доставке.</p>
+<div class="form-page">
+    <div class="card form-card form-card--wide shadow">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-1">Параметры ТС</h2>
+            <p class="text-center text-muted mb-4">Менять параметры можно, пока у вас нет заказа в доставке.</p>
 
-<form asp-action="Vehicle" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
-    <p>
-        <label asp-for="LengthCm"></label>
-        <input asp-for="LengthCm" />
-        <span asp-validation-for="LengthCm" style="color:red"></span>
-    </p>
-    <p>
-        <label asp-for="WidthCm"></label>
-        <input asp-for="WidthCm" />
-        <span asp-validation-for="WidthCm" style="color:red"></span>
-    </p>
-    <p>
-        <label asp-for="HeightCm"></label>
-        <input asp-for="HeightCm" />
-        <span asp-validation-for="HeightCm" style="color:red"></span>
-    </p>
-    <p>
-        <label asp-for="CapacityKg"></label>
-        <input asp-for="CapacityKg" />
-        <span asp-validation-for="CapacityKg" style="color:red"></span>
-    </p>
-    <button type="submit">Сохранить</button>
-    <a asp-action="Index">Отмена</a>
-</form>
+            <form asp-action="Vehicle" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="LengthCm" class="form-label fw-semibold"></label>
+                        <input asp-for="LengthCm" class="form-control" />
+                        <span asp-validation-for="LengthCm"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WidthCm" class="form-label fw-semibold"></label>
+                        <input asp-for="WidthCm" class="form-control" />
+                        <span asp-validation-for="WidthCm"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HeightCm" class="form-label fw-semibold"></label>
+                        <input asp-for="HeightCm" class="form-control" />
+                        <span asp-validation-for="HeightCm"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CapacityKg" class="form-label fw-semibold"></label>
+                        <input asp-for="CapacityKg" class="form-control" />
+                        <span asp-validation-for="CapacityKg"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

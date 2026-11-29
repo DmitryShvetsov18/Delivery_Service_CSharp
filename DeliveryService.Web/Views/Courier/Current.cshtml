@@ -5,60 +5,82 @@
     var order = Model.Order;
 }
 
-<h2>Текущий заказ</h2>
-
-@if (TempData["Error"] is string err)
-{
-    <p style="color:red">@err</p>
-}
-@if (TempData["Message"] is string msg)
-{
-    <p style="color:green">@msg</p>
-}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Текущий заказ</h2>
+    <a class="btn btn-outline-secondary" asp-action="Index">В кабинет</a>
+</div>
 
 @if (order is null)
 {
-    <p>У вас нет заказа в доставке.</p>
+    <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">У вас нет заказа в доставке.</div>
+    </div>
 }
 else
 {
-    <p>Номер заказа: @order.ExternalNumber</p>
-    <p>Назначен: @(order.AssignedAt is { } assignedAt ? MoscowTime.Format(assignedAt) : "—")</p>
-    <p>Забрать по адресу: @order.PickupAddress</p>
-    <p>Доставить по адресу: <strong>@order.DeliveryAddress</strong></p>
-    <p>
-        Получатель: @order.RecipientsLastName @order.RecipientsFirstName @order.RecipientsMiddleName,
-        тел. @order.RecipientsPhoneNumber
-    </p>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 col-lg-3">Номер заказа</dt>
+                <dd class="col-sm-8 col-lg-9">@order.ExternalNumber</dd>
 
-    <table border="1" cellpadding="4">
-        <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th></tr>
-        @foreach (var i in order.OrderItems)
-        {
-            <tr>
-                <td>@i.Name</td>
-                <td>@i.Quantity</td>
-                <td>@i.UnitWeightKg.ToString("0.##")</td>
-                <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
-            </tr>
-        }
-    </table>
-    <p>Итого: @order.OrderTotalWeight.ToString("0.##") кг, @order.OrderTotalVolume.ToString("0.####") м³</p>
+                <dt class="col-sm-4 col-lg-3">Назначен</dt>
+                <dd class="col-sm-8 col-lg-9">@(order.AssignedAt is { } assignedAt ? MoscowTime.Format(assignedAt) : "—")</dd>
 
-    <form asp-action="FinishDelivery" method="post">
-        <button type="submit">Завершить доставку</button>
-    </form>
+                <dt class="col-sm-4 col-lg-3">Забрать по адресу</dt>
+                <dd class="col-sm-8 col-lg-9">@order.PickupAddress</dd>
 
-    <hr />
+                <dt class="col-sm-4 col-lg-3">Доставить по адресу</dt>
+                <dd class="col-sm-8 col-lg-9 fw-bold">@order.DeliveryAddress</dd>
+
+                <dt class="col-sm-4 col-lg-3">Получатель</dt>
+                <dd class="col-sm-8 col-lg-9 mb-0">
+                    @order.RecipientsLastName @order.RecipientsFirstName @order.RecipientsMiddleName,
+                    тел. @order.RecipientsPhoneNumber
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in order.OrderItems)
+                    {
+                        <tr>
+                            <td>@i.Name</td>
+                            <td>@i.Quantity</td>
+                            <td>@i.UnitWeightKg.ToString("0.##")</td>
+                            <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-transparent text-end">
+            Итого: <strong>@order.OrderTotalWeight.ToString("0.##") кг</strong>,
+            <strong>@order.OrderTotalVolume.ToString("0.####") м³</strong>
+        </div>
+    </div>
+
     @if (Model.EndShiftAfterOrder)
     {
-        <p><strong>После завершения этого заказа смена закончится.</strong></p>
+        <div class="alert alert-warning">После завершения этого заказа смена закончится.</div>
     }
-    <form asp-action="EndShiftAfterOrder" method="post">
-        <input type="hidden" name="value" value="@((!Model.EndShiftAfterOrder).ToString())" />
-        <button type="submit">
-            @(Model.EndShiftAfterOrder ? "Снять флажок «завершить смену после заказа»" : "Завершить смену после этого заказа")
-        </button>
-    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="FinishDelivery" method="post" class="m-0">
+            <button type="submit" class="btn btn-primary btn-lg">Завершить доставку</button>
+        </form>
+        <form asp-action="EndShiftAfterOrder" method="post" class="m-0">
+            <input type="hidden" name="value" value="@((!Model.EndShiftAfterOrder).ToString())" />
+            <button type="submit" class="btn btn-outline-secondary btn-lg">
+                @(Model.EndShiftAfterOrder ? "Снять флажок «завершить смену после заказа»" : "Завершить смену после этого заказа")
+            </button>
+        </form>
+    </div>
 }
-<p><a asp-action="Index">В кабинет</a></p>
