@@ -1,0 +1,40 @@
+﻿@using DeliveryService.Services
+@model IReadOnlyList<DeliveryService.Web.Models.UserRow>
+@{
+    ViewData["Title"] = "Учётные записи";
+}
+
+<h2>Учётные записи</h2>
+
+@if (TempData["Message"] is string msg)
+{
+    <p style="color:green">@msg</p>
+}
+@if (TempData["Error"] is string err)
+{
+    <p style="color:red">@err</p>
+}
+
+<p><a asp-action="Create">Создать учётную запись</a></p>
+
+<table border="1" cellpadding="4">
+    <tr>
+        <th>Логин</th>
+        <th>Роль</th>
+        <th>Имя / название</th>
+        <th>Телефон</th>
+        <th>Активна</th>
+        <th>Создана</th>
+    </tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Login</td>
+            <td>@u.RoleTitle</td>
+            <td>@u.Title</td>
+            <td>@(u.Phone ?? "—")</td>
+            <td>@(u.IsActive ? "да" : "нет")</td>
+            <td>@MoscowTime.Format(u.CreatedAtUtc)</td>
+        </tr>
+    }
+</table>

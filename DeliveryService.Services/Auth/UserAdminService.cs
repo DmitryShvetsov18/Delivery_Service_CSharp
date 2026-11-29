@@ -1,0 +1,61 @@
+﻿using DeliveryService.Domain.Models.Roles;
+using DeliveryService.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace DeliveryService.Services;
+
+public class UserAdminService
+{
+    private readonly DeliveryDbContext _db;
+    public UserAdminService(DeliveryDbContext db) => _db = db;
+
+    public async Task<CreateUserResult> CreateAsync(NewUserData data)
+    {
+        var errors = data.Validate();
+        if (errors.Count > 0) return new(CreateUserStatus.Invalid, errors);
+
+        var login = data.Login.Trim();
+        var lower = login.ToLower();
+        if (await _db.Users.AnyAsync(u => u.Login.ToLower() == lower))
+            return new(CreateUserStatus.LoginTaken, ["Логин уже занят"]);
+
+        var hash = BCrypt.Net.BCrypt.HashPassword(data.Password);
+        var user = BuildUser(data, login, hash);
+        _db.Users.Add(user);
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            _db.ChangeTracker.Clear();
+            return new(CreateUserStatus.LoginTaken, ["Логин уже занят"]);
+        }
+
+        return new(CreateUserStatus.Created, [], user.Id);
+    }
+
+    private static SystemUser BuildUser(NewUserData d, string login, string hash)
+    {
+        static string T(string? s) => (s ?? "").Trim();
+        static string? Opt(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+        return d.Role switch
+        {
+            UserRole.Customer => new Customer(login, hash, T(d.CompanyName), T(d.PickupAddress), T(d.ContactPhone)),
+
+            UserRole.Courier => new Courier(login, hash, T(d.FirstName), T(d.LastName), Opt(d.MiddleName),
+                T(d.ContactPhone),
+                Math.Round(d.LengthCm!.Value, 1), Math.Round(d.WidthCm!.Value, 1),
+                Math.Round(d.HeightCm!.Value, 1), Math.Round(d.CapacityKg!.Value, 2)),
+
+            UserRole.Support => new SupportEmployee(login, hash, T(d.FirstName), T(d.LastName), Opt(d.MiddleName)),
+
+            UserRole.Admin => new Admin(login, hash, T(d.FirstName), T(d.LastName), Opt(d.MiddleName)),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(d), "Неизвестная роль")
+        };
+    }
+}

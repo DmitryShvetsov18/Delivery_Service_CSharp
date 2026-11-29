@@ -23,6 +23,10 @@
                 <a asp-controller="Support" asp-action="Index">Поддержка</a>
                 <a asp-controller="Support" asp-action="Couriers">Курьеры</a>
             }
+            if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Users" asp-action="Index">Учётные записи</a>
+            }
             <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
                 <button type="submit">Выйти (@User.Identity.Name)</button>
             </form>

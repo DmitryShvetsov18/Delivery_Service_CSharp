@@ -39,6 +39,7 @@ builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<ApiKeyService>();
 builder.Services.AddScoped<CourierService>();
 builder.Services.AddSingleton<ExcludedCouriersStore>();
+builder.Services.AddScoped<UserAdminService>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
