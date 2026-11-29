@@ -23,5 +23,10 @@ namespace DeliveryService.Domain.Models.Roles
         public UserRole Role { get; private set; }
         public bool IsActive { get; private set; }
         public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+
+
+        public void Block() => IsActive = false;
+        public void Unblock() => IsActive = true;
+        public void SetPasswordHash(string passwordHash) => PasswordHash = passwordHash;
     }
 }

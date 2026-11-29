@@ -6,7 +6,6 @@ namespace DeliveryService.Services;
 public record NewUserData(
     UserRole Role,
     string Login,
-    string Password,
     string? FirstName,
     string? LastName,
     string? MiddleName,
@@ -28,10 +27,6 @@ public record NewUserData(
         var login = Login?.Trim() ?? "";
         if (login.Length is < 3 or > 64 || !LoginPattern.IsMatch(login))
             errors.Add("Логин: 3–64 символа, латинские буквы, цифры, точка, подчёркивание, дефис");
-
-        var passwordLength = Password?.Length ?? 0;
-        if (passwordLength is < 8 or > 64)
-            errors.Add("Пароль: от 8 до 64 символов");
 
         switch (Role)
         {

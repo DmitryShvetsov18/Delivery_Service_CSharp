@@ -34,10 +34,10 @@ public class UsersController : Controller
         if (!ModelState.IsValid) return View(m);
 
         var result = await _users.CreateAsync(new NewUserData(
-            m.Role, m.Login, m.Password,
-            m.FirstName, m.LastName, m.MiddleName, m.ContactPhone,
-            m.CompanyName, m.PickupAddress,
-            m.LengthCm, m.WidthCm, m.HeightCm, m.CapacityKg));
+    m.Role, m.Login,
+    m.FirstName, m.LastName, m.MiddleName, m.ContactPhone,
+    m.CompanyName, m.PickupAddress,
+    m.LengthCm, m.WidthCm, m.HeightCm, m.CapacityKg));
 
         if (result.Status != CreateUserStatus.Created)
         {
@@ -45,7 +45,46 @@ public class UsersController : Controller
             return View(m);
         }
 
-        TempData["Message"] = $"Учётная запись «{m.Login.Trim()}» создана";
+        TempData["Message"] = $"Учётная запись «{m.Login.Trim()}» создана. Пароль: {result.Password}. " +
+                              "Он показан один раз, передайте его пользователю";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Block(long id)
+    {
+        switch (await _users.BlockAsync(id))
+        {
+            case UserActionResult.Done: TempData["Message"] = "Учётная запись заблокирована"; break;
+            case UserActionResult.Unchanged: TempData["Message"] = "Учётная запись уже заблокирована"; break;
+            case UserActionResult.CourierBusy:
+                TempData["Error"] = "Курьер занят заказом. Сначала завершите его смену: «Курьеры» -> «Завершить смену»";
+                break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unblock(long id)
+    {
+        switch (await _users.UnblockAsync(id))
+        {
+            case UserActionResult.Done: TempData["Message"] = "Учётная запись разблокирована"; break;
+            case UserActionResult.Unchanged: TempData["Message"] = "Учётная запись и так активна"; break;
+            default: return NotFound();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(long id)
+    {
+        var reset = await _users.ResetPasswordAsync(id);
+        if (reset is null) return NotFound();
+
+        TempData["Message"] = $"Новый пароль для «{reset.Login}»: {reset.Password}. " +
+                              "Он показан один раз, передайте его пользователю";
         return RedirectToAction(nameof(Index));
     }
 }

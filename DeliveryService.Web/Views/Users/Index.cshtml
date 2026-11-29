@@ -25,6 +25,7 @@
         <th>Телефон</th>
         <th>Активна</th>
         <th>Создана</th>
+        <th>Действия</th>
     </tr>
     @foreach (var u in Model)
     {
@@ -35,6 +36,25 @@
             <td>@(u.Phone ?? "—")</td>
             <td>@(u.IsActive ? "да" : "нет")</td>
             <td>@MoscowTime.Format(u.CreatedAtUtc)</td>
+            <td>
+                @if (u.IsActive)
+                {
+                    <form asp-action="Block" asp-route-id="@u.Id" method="post" style="display:inline"
+                          onsubmit="return confirm('Заблокировать «@u.Login»? Он будет сразу выведен из системы.');">
+                        <button type="submit">Заблокировать</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Unblock" asp-route-id="@u.Id" method="post" style="display:inline">
+                        <button type="submit">Разблокировать</button>
+                    </form>
+                }
+                <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" style="display:inline"
+                      onsubmit="return confirm('Сбросить пароль «@u.Login»? Старый пароль перестанет работать.');">
+                    <button type="submit">Сбросить пароль</button>
+                </form>
+            </td>
         </tr>
     }
 </table>

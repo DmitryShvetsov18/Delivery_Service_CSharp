@@ -7,6 +7,9 @@ using DeliveryService.Web;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
@@ -25,6 +28,24 @@ builder.Services
     {
         o.LoginPath = "/Account/Login";
         o.AccessDeniedPath = "/Account/Denied";
+        o.Events.OnValidatePrincipal = async context =>
+        {
+            var active = false;
+            if (long.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                var db = context.HttpContext.RequestServices.GetRequiredService<DeliveryDbContext>();
+                active = await db.Users.AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => u.IsActive)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (!active)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
     });

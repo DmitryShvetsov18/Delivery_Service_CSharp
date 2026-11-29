@@ -2,6 +2,7 @@
 using DeliveryService.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using DeliveryService.Domain.Models.Statuses;
 
 namespace DeliveryService.Services;
 
@@ -20,9 +21,9 @@ public class UserAdminService
         if (await _db.Users.AnyAsync(u => u.Login.ToLower() == lower))
             return new(CreateUserStatus.LoginTaken, ["Логин уже занят"]);
 
-        var hash = BCrypt.Net.BCrypt.HashPassword(data.Password);
+        var password = PasswordGenerator.Generate();
+        var hash = BCrypt.Net.BCrypt.HashPassword(password);
         var user = BuildUser(data, login, hash);
-        _db.Users.Add(user);
 
         try
         {
@@ -34,7 +35,7 @@ public class UserAdminService
             return new(CreateUserStatus.LoginTaken, ["Логин уже занят"]);
         }
 
-        return new(CreateUserStatus.Created, [], user.Id);
+        return new(CreateUserStatus.Created, [], user.Id, password);
     }
 
     private static SystemUser BuildUser(NewUserData d, string login, string hash)
@@ -57,5 +58,49 @@ public class UserAdminService
 
             _ => throw new ArgumentOutOfRangeException(nameof(d), "Неизвестная роль")
         };
+    }
+
+    public async Task<UserActionResult> BlockAsync(long userId)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({AssignmentService.LockKey})");
+        _db.ChangeTracker.Clear();
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null) return UserActionResult.NotFound;
+        if (!user.IsActive) return UserActionResult.Unchanged;
+
+        if (user is Courier courier)
+        {
+            if (courier.Status == CourierStatus.Busy) return UserActionResult.CourierBusy;
+            courier.EndShift(); 
+        }
+
+        user.Block();
+        await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return UserActionResult.Done;
+    }
+
+    public async Task<UserActionResult> UnblockAsync(long userId)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null) return UserActionResult.NotFound;
+        if (user.IsActive) return UserActionResult.Unchanged;
+
+        user.Unblock();
+        await _db.SaveChangesAsync();
+        return UserActionResult.Done;
+    }
+
+    public async Task<PasswordResetResult?> ResetPasswordAsync(long userId)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null) return null;
+
+        var password = PasswordGenerator.Generate();
+        user.SetPasswordHash(BCrypt.Net.BCrypt.HashPassword(password));
+        await _db.SaveChangesAsync();
+        return new PasswordResetResult(user.Login, password);
     }
 }

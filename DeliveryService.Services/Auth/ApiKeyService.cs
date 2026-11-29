@@ -26,7 +26,8 @@ public class ApiKeyService
     public Task<Customer?> FindCustomerAsync(string key)
     {
         var hash = Hash(key.Trim());
-        return _db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ApiKeyHash == hash);
+        return _db.Customers.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.ApiKeyHash == hash && c.IsActive);
     }
 
     private static string Hash(string key) =>
