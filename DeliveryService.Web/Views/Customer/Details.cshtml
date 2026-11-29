@@ -1,0 +1,70 @@
+﻿@using DeliveryService.Domain.Models.Statuses
+@using DeliveryService.Services
+@model DeliveryService.Web.Models.CustomerOrderViewModel
+@{
+    var o = Model.Order;
+    var t = Model.Tracking;
+    var trackingUrl = Url.Action("Show", "Tracking", new { code = o.PublicCode }, Context.Request.Scheme);
+    ViewData["Title"] = "Заказ " + o.ExternalNumber;
+}
+
+<h2>Заказ @o.ExternalNumber</h2>
+
+<p>Статус: <strong>@t.StatusTitle</strong></p>
+<p>Создан: @MoscowTime.Format(o.CreatedAt)</p>
+@if (o.CompletedAt is { } completed)
+{
+    <p>Завершён: @MoscowTime.Format(completed)</p>
+}
+<p>Публичный код: <strong>@o.PublicCode</strong></p>
+<p>Ссылка для получателя: <a href="@trackingUrl">@trackingUrl</a></p>
+
+<h3>Адреса и получатель</h3>
+<p>Забрать по адресу: @o.PickupAddress</p>
+<p>Доставить по адресу: @o.DeliveryAddress</p>
+<p>Получатель: @o.RecipientsLastName @o.RecipientsFirstName @o.RecipientsMiddleName, тел. @o.RecipientsPhoneNumber</p>
+
+<h3>Позиции</h3>
+<table border="1" cellpadding="4">
+    <tr><th>Название</th><th>Кол-во</th><th>Вес ед., кг</th><th>Размеры, см</th></tr>
+    @foreach (var i in o.OrderItems)
+    {
+        <tr>
+            <td>@i.Name</td>
+            <td>@i.Quantity</td>
+            <td>@i.UnitWeightKg.ToString("0.##")</td>
+            <td>@i.UnitLengthCm.ToString("0.##") × @i.UnitWidthCm.ToString("0.##") × @i.UnitHeightCm.ToString("0.##")</td>
+        </tr>
+    }
+</table>
+<p>Итого: @o.OrderTotalWeight.ToString("0.##") кг, @o.OrderTotalVolume.ToString("0.####") м³</p>
+
+<h3>Хронология</h3>
+@if (t.Events.Count == 0)
+{
+    <p>Событий пока нет.</p>
+}
+else
+{
+    <table border="1" cellpadding="4">
+        <tr><th>Время</th><th>Событие</th></tr>
+        @foreach (var e in t.Events.OrderBy(e => e.TimeUtc))
+        {
+            <tr>
+                <td>@MoscowTime.Format(e.TimeUtc)</td>
+                <td>@e.Title</td>
+            </tr>
+        }
+    </table>
+}
+
+@if (o.Status == OrderStatus.Created)
+{
+    <form asp-action="Cancel" asp-route-id="@o.Id" method="post" style="margin-top:1em"
+          data-confirm="@("Отменить заказ " + o.ExternalNumber + "?")"
+          onsubmit="return confirm(this.dataset.confirm);">
+        <button type="submit">Отменить заказ</button>
+    </form>
+}
+
+<p><a asp-action="Index">К списку заказов</a></p>

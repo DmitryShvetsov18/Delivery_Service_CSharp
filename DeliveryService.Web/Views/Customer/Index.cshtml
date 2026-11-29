@@ -63,7 +63,7 @@ else
                     {
                         var st = Status(o.Status.ToString());
                         <tr>
-                            <td>@o.ExternalNumber</td>
+                            <td><a asp-action="Details" asp-route-id="@o.Id">@o.ExternalNumber</a></td>
                             <td><code>@o.PublicCode</code></td>
                             <td><span class="badge rounded-pill @st.Css">@st.Title</span></td>
                             <td>@o.RecipientsLastName @o.RecipientsFirstName</td>

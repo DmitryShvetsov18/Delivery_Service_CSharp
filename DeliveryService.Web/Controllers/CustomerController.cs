@@ -39,6 +39,23 @@ public class CustomerController : Controller
         return View(orders);
     }
 
+    public async Task<IActionResult> Details(long id)
+    {
+        var me = CurrentUserId;
+
+        var order = await _db.Orders.AsNoTracking()
+            .Include(o => o.OrderItems)
+            .FirstOrDefaultAsync(o => o.Id == id && o.CustomerId == me);
+        if (order is null) return NotFound();
+
+        var customer = await _db.Customers.AsNoTracking().FirstAsync(c => c.Id == me);
+        var events = await _db.OrderEvents.AsNoTracking()
+            .Where(e => e.OrderId == id)
+            .ToListAsync();
+
+        return View(new CustomerOrderViewModel(order, TrackingMapper.ToView(order, customer, events)));
+    }
+
     [HttpGet]
     public IActionResult Create() => View(new CreateOrderViewModel());
 
