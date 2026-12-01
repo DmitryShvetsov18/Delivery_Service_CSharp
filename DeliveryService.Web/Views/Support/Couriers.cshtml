@@ -61,11 +61,13 @@ else
                             </td>
                             <td>@row.DeliveriesToday</td>
                             <td class="text-end">
-                                <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" style="display:inline"
-                                      data-confirm="@confirmText"
-                                      onsubmit="return confirm(this.dataset.confirm);">
-                                    <button type="submit">Завершить смену</button>
-                                </form>
+                                <td class="text-end">
+                                    <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" class="m-0"
+                                          data-confirm="@confirmText"
+                                          onsubmit="return confirm(this.dataset.confirm);">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Завершить смену</button>
+                                    </form>
+                                </td>
                             </td>
                         </tr>
                     }

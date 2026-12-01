@@ -15,6 +15,7 @@ public class CustomerController : Controller
     private readonly DeliveryDbContext _db;
     private readonly OrderService _orders;
     private readonly ApiKeyService _keys;
+    private const int MaxItems = 30;
 
     public CustomerController(DeliveryDbContext db, OrderService orders, ApiKeyService keys)
     {
@@ -125,6 +126,11 @@ public class CustomerController : Controller
 
     private void ValidateItems(CreateOrderViewModel m)
     {
+        if (m.Items.Count > MaxItems)
+        {
+            ModelState.AddModelError("", $"Не больше {MaxItems} позиций в заказе");
+            return;
+        }
         if (m.Items.All(i => i.IsEmpty))
         {
             ModelState.AddModelError("", "Добавьте хотя бы одну позицию");

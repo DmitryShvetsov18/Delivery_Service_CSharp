@@ -50,9 +50,9 @@
                 </div>
 
                 <h5 class="mb-1">Позиции</h5>
-                <p class="text-muted small mb-3">Пустые строки игнорируются.</p>
-                <div class="table-responsive mb-4">
-                    <table class="table table-bordered align-middle mb-0" style="min-width: 720px;">
+                <p class="text-muted small mb-3">Пустые строки игнорируются. Не больше 50 позиций.</p>
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle mb-0" style="min-width: 760px;">
                         <thead>
                             <tr>
                                 <th>Название</th>
@@ -61,12 +61,13 @@
                                 <th style="width: 12%">Длина, см</th>
                                 <th style="width: 12%">Ширина, см</th>
                                 <th style="width: 12%">Высота, см</th>
+                                <th style="width: 48px"></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="items-body">
                             @for (int i = 0; i < Model.Items.Count; i++)
                             {
-                                <tr>
+                                <tr class="item-row">
                                     <td>
                                         <input asp-for="Items[i].Name" class="form-control form-control-sm" />
                                         <span asp-validation-for="Items[i].Name"></span>
@@ -91,11 +92,38 @@
                                         <input asp-for="Items[i].HeightCm" type="number" step="any" class="form-control form-control-sm" />
                                         <span asp-validation-for="Items[i].HeightCm"></span>
                                     </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-row"
+                                                title="Удалить позицию" aria-label="Удалить позицию">
+                                            &times;
+                                        </button>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+
+                <div class="mb-4">
+                    <button type="button" id="add-item" class="btn btn-outline-primary btn-sm">+ Добавить позицию</button>
+                </div>
+
+                <template id="item-row-template">
+                    <tr class="item-row">
+                        <td><input type="text" name="Items[__i__].Name" class="form-control form-control-sm" /></td>
+                        <td><input type="number" name="Items[__i__].Quantity" min="1" class="form-control form-control-sm" /></td>
+                        <td><input type="number" name="Items[__i__].WeightKg" step="any" class="form-control form-control-sm" /></td>
+                        <td><input type="number" name="Items[__i__].LengthCm" step="any" class="form-control form-control-sm" /></td>
+                        <td><input type="number" name="Items[__i__].WidthCm" step="any" class="form-control form-control-sm" /></td>
+                        <td><input type="number" name="Items[__i__].HeightCm" step="any" class="form-control form-control-sm" /></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-row"
+                                    title="Удалить позицию" aria-label="Удалить позицию">
+                                &times;
+                            </button>
+                        </td>
+                    </tr>
+                </template>
 
                 <div class="d-flex justify-content-end gap-2">
                     <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
@@ -105,3 +133,49 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function() {
+        var MAX_ROWS = 50;
+        var body = document.getElementById('items-body');
+        var template = document.getElementById('item-row-template');
+        var addButton = document.getElementById('add-item');
+
+        function rows() { return body.querySelectorAll('tr.item-row'); }
+
+        // MVC связывает список только по непрерывным индексам (Items[0], Items[1], ...),
+        // поэтому после каждого добавления и удаления нумеруем поля заново
+        function reindex() {
+            rows().forEach(function(row, i) {
+                row.querySelectorAll('input').forEach(function(input) {
+                    input.name = input.name.replace(/^Items\[\d+\]/, 'Items[' + i + ']');
+                    if (input.id) input.id = input.id.replace(/^Items_\d+__/, 'Items_' + i + '__');
+                });
+            });
+            addButton.disabled = rows().length >= MAX_ROWS;
+        }
+
+        function addRow() {
+            if (rows().length >= MAX_ROWS) return;
+            body.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__i__/g, rows().length));
+            reindex();
+            rows()[rows().length - 1].querySelector('input').focus();
+        }
+
+        body.addEventListener('click', function(e) {
+            var button = e.target.closest('.remove-row');
+            if (!button) return;
+            var row = button.closest('tr.item-row');
+            if (rows().length > 1) {
+                row.remove();
+            } else {
+                // последнюю строку не удаляем, а очищаем
+                row.querySelectorAll('input').forEach(function(input) { input.value = ''; });
+            }
+            reindex();
+        });
+
+        addButton.addEventListener('click', addRow);
+        reindex();
+    })();
+</script>
