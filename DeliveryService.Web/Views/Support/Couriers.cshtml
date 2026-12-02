@@ -30,6 +30,9 @@ else
                     @foreach (var row in Model.Rows)
                     {
                         var c = row.Courier;
+                        var confirmText = row.CurrentOrder is { } current
+                            ? "Завершить смену курьера? Заказ " + current.ExternalNumber + " вернётся в очередь."
+                            : "Завершить смену курьера?";
                         var statusCss = c.Status switch
                         {
                             DeliveryService.Domain.Models.Statuses.CourierStatus.Free => "bg-success-subtle text-success-emphasis",
@@ -58,10 +61,13 @@ else
                             </td>
                             <td>@row.DeliveriesToday</td>
                             <td class="text-end">
-                                <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" class="m-0"
-                                      onsubmit="return confirm('Завершить смену курьера? Заказ в доставке вернётся в очередь.');">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Завершить смену</button>
-                                </form>
+                                <td class="text-end">
+                                    <form asp-action="ForceEndShift" asp-route-id="@c.Id" method="post" class="m-0"
+                                          data-confirm="@confirmText"
+                                          onsubmit="return confirm(this.dataset.confirm);">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Завершить смену</button>
+                                    </form>
+                                </td>
                             </td>
                         </tr>
                     }

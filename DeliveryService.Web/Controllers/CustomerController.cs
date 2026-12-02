@@ -15,6 +15,7 @@ public class CustomerController : Controller
     private readonly DeliveryDbContext _db;
     private readonly OrderService _orders;
     private readonly ApiKeyService _keys;
+    private const int MaxItems = 30;
 
     public CustomerController(DeliveryDbContext db, OrderService orders, ApiKeyService keys)
     {
@@ -37,6 +38,23 @@ public class CustomerController : Controller
             .Select(c => c.ApiKeyHash != null)
             .FirstAsync();
         return View(orders);
+    }
+
+    public async Task<IActionResult> Details(long id)
+    {
+        var me = CurrentUserId;
+
+        var order = await _db.Orders.AsNoTracking()
+            .Include(o => o.OrderItems)
+            .FirstOrDefaultAsync(o => o.Id == id && o.CustomerId == me);
+        if (order is null) return NotFound();
+
+        var customer = await _db.Customers.AsNoTracking().FirstAsync(c => c.Id == me);
+        var events = await _db.OrderEvents.AsNoTracking()
+            .Where(e => e.OrderId == id)
+            .ToListAsync();
+
+        return View(new CustomerOrderViewModel(order, TrackingMapper.ToView(order, customer, events)));
     }
 
     [HttpGet]
@@ -108,6 +126,11 @@ public class CustomerController : Controller
 
     private void ValidateItems(CreateOrderViewModel m)
     {
+        if (m.Items.Count > MaxItems)
+        {
+            ModelState.AddModelError("", $"Не больше {MaxItems} позиций в заказе");
+            return;
+        }
         if (m.Items.All(i => i.IsEmpty))
         {
             ModelState.AddModelError("", "Добавьте хотя бы одну позицию");

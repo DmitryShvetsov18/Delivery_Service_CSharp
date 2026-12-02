@@ -19,5 +19,21 @@ namespace DeliveryService.Services
             if (user is null || !user.IsActive) return null;
             return BCrypt.Net.BCrypt.Verify(password, user.PasswordHash) ? user : null;
         }
+
+        public async Task<ChangePasswordResult> ChangePasswordAsync(long userId, string currentPassword, string newPassword)
+        {
+            if (PasswordRules.Validate(newPassword) is not null) return ChangePasswordResult.WeakPassword;
+
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
+            if (user is null) return ChangePasswordResult.NotFound;
+
+            if (!BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
+                return ChangePasswordResult.WrongCurrentPassword;
+            if (currentPassword == newPassword) return ChangePasswordResult.SameAsCurrent;
+
+            user.SetPasswordHash(BCrypt.Net.BCrypt.HashPassword(newPassword));
+            await _db.SaveChangesAsync();
+            return ChangePasswordResult.Changed;
+        }
     }
 }

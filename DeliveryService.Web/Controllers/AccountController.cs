@@ -1,6 +1,7 @@
 ﻿using DeliveryService.Domain.Models.Roles;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using DeliveryService.Web.Models;
@@ -51,6 +52,41 @@ namespace DeliveryService.Web.Controllers
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
+        }
+
+        [Authorize, HttpGet]
+        public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+
+        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel m)
+        {
+            if (!ModelState.IsValid) return View(m);
+
+            var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await _auth.ChangePasswordAsync(userId, m.CurrentPassword, m.NewPassword);
+
+            switch (result)
+            {
+                case ChangePasswordResult.Changed:
+                    TempData["Message"] = "Пароль изменён";
+                    return RedirectToAction("Index", "Home");   
+
+                case ChangePasswordResult.WrongCurrentPassword:
+                    ModelState.AddModelError(nameof(m.CurrentPassword), "Неверный текущий пароль");
+                    break;
+
+                case ChangePasswordResult.SameAsCurrent:
+                    ModelState.AddModelError(nameof(m.NewPassword), "Новый пароль совпадает с текущим");
+                    break;
+
+                case ChangePasswordResult.WeakPassword:
+                    ModelState.AddModelError(nameof(m.NewPassword), PasswordRules.Validate(m.NewPassword) ?? "Недопустимый пароль");
+                    break;
+
+                default:
+                    return RedirectToAction(nameof(Login));
+            }
+            return View(m);
         }
 
         public IActionResult Denied() => View();

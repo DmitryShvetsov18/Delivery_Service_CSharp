@@ -24,8 +24,7 @@ public class CreateOrderViewModel
     [RegularExpression(@"^\+?[0-9\s\-()]{5,20}$", ErrorMessage = "Телефон: цифры, пробелы, +, -, скобки")]
     public string RecipientPhone { get; set; } = "";
 
-    public List<OrderItemInput> Items { get; set; } =
-        Enumerable.Range(0, 3).Select(_ => new OrderItemInput()).ToList();
+    public List<OrderItemInput> Items { get; set; } = [new OrderItemInput()];
 }
 
 public class OrderItemInput
