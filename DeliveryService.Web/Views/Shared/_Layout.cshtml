@@ -54,6 +54,8 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <span class="navbar-text text-white-50">@User.Identity.Name</span>
+                        <a class="nav-link text-white-50 small p-0 @Active("Account", "ChangePassword")"
+                           asp-controller="Account" asp-action="ChangePassword">Сменить пароль</a>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                             <button type="submit" class="btn btn-outline-light btn-sm">Выйти</button>
                         </form>

@@ -48,8 +48,9 @@ public class UsersController : Controller
             return View(m);
         }
 
-        TempData["Message"] = $"Учётная запись «{m.Login.Trim()}» создана. Пароль: {result.Password}. " +
-                              "Он показан один раз, передайте его пользователю";
+        TempData["Message"] = $"Учётная запись «{m.Login.Trim()}» создана. Пароль: {result.Password} " +
+                      "Он показан один раз, передайте его пользователю: сменить пароль можно в шапке («Сменить пароль»)";
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -90,8 +91,8 @@ public class UsersController : Controller
         var reset = await _users.ResetPasswordAsync(id);
         if (reset is null) return NotFound();
 
-        TempData["Message"] = $"Новый пароль для «{reset.Login}»: {reset.Password}. " +
-                              "Он показан один раз, передайте его пользователю";
+        TempData["Message"] = $"Новый пароль для «{reset.Login}»: {reset.Password} " +
+                      "Он показан один раз, передайте его пользователю: сменить пароль можно в шапке («Сменить пароль»)";
         return RedirectToAction(nameof(Index));
     }
 }
