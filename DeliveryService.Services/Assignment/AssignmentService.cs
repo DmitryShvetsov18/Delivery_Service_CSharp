@@ -45,7 +45,7 @@ public class AssignmentService
 
             var courier = free
                 .Where(c => !_excluded.IsExcluded(order.Id, c.Id) && CapacityChecker.Fits(order, c))
-                .OrderBy(c => doneToday.GetValueOrDefault(c.Id))
+                .OrderBy(c => doneToday.GetValueOrDefault(c.Id))    
                 .ThenBy(c => c.BodyVolume * CapacityChecker.FillFactor - order.OrderTotalVolume)
                 .ThenBy(c => c.Id)
                 .FirstOrDefault();

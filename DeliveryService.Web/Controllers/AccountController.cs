@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using DeliveryService.Web.Models;
 using DeliveryService.Services;
+using DeliveryService.Web.Models;
 
 namespace DeliveryService.Web.Controllers
 {

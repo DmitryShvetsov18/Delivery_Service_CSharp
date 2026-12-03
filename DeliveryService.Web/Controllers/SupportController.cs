@@ -2,12 +2,12 @@
 using DeliveryService.Domain.Models.Statuses;
 using DeliveryService.Domain.Services;
 using DeliveryService.Infrastructure;
-using DeliveryService.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using DeliveryService.Services;
+using DeliveryService.Web.Models;
 
 namespace DeliveryService.Web.Controllers;
 
